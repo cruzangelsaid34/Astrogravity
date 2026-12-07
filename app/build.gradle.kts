@@ -67,6 +67,13 @@ android {
         create("release") {
             if (resolvedKeystore.exists()) {
                 storeFile = resolvedKeystore
+                // Tipo de keystore: PKCS12 para el .p12 de release, JKS para los antiguos.
+                storeType = localProperties.getProperty("signing.storeType")
+                    ?: (project.findProperty("storeType") as String?)
+                    ?: System.getenv("SIGNING_STORE_TYPE")
+                    ?: if (resolvedKeystore.name.endsWith(".p12", ignoreCase = true) ||
+                        resolvedKeystore.name.endsWith(".pfx", ignoreCase = true)
+                    ) "PKCS12" else "JKS"
                 storePassword = localProperties.getProperty("signing.storePassword")
                     ?: (project.findProperty("storePassword") as String?)
                     ?: System.getenv("SIGNING_STORE_PASSWORD")
