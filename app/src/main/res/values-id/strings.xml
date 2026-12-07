@@ -42,6 +42,9 @@
     <string name="chat_file_attached">Berkas dilampirkan</string>
     <string name="chat_remove_attachment">Hapus lampiran</string>
     <string name="chat_attached_files_prompt">Silakan periksa berkas terlampir.</string>
+    <string name="typing_one">%1$s sedang mengetik</string>
+    <string name="typing_two">%1$s dan %2$s sedang mengetik</string>
+    <string name="typing_many">Beberapa orang sedang mengetik</string>
     <string name="chat_attachment_limit_reached">Maksimal 5 lampiran</string>
     <string name="chat_empty_history">Belum ada pesan</string>
     <string name="chat_clear">Hapus Chat</string>

@@ -42,6 +42,9 @@
     <string name="chat_file_attached">File attached</string>
     <string name="chat_remove_attachment">Remove attachment</string>
     <string name="chat_attached_files_prompt">Please inspect the attached file(s).</string>
+    <string name="typing_one">%1$s está escribiendo</string>
+    <string name="typing_two">%1$s y %2$s están escribiendo</string>
+    <string name="typing_many">Varias personas están escribiendo</string>
     <string name="chat_attachment_limit_reached">Maximum 5 attachments allowed</string>
     <string name="chat_empty_history">No messages yet</string>
     <string name="chat_clear">Clear Chat</string>

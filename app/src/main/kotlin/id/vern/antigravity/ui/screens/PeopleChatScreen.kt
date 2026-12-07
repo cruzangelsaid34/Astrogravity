@@ -64,6 +64,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -84,6 +86,7 @@ import id.vern.antigravity.peoplechat.PeopleChatService
 import id.vern.antigravity.peoplechat.PeopleMessage
 import id.vern.antigravity.peoplechat.PeopleProfileStore
 import id.vern.antigravity.peoplechat.PresenceService
+import id.vern.antigravity.peoplechat.TypingService
 import id.vern.antigravity.viewmodel.AntigravityViewModel
 import java.io.File
 import java.time.OffsetDateTime
@@ -174,6 +177,20 @@ fun PeopleChatScreen(
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
+
+    // Quien esta escribiendo ahora mismo (Realtime; ver TypingService).
+    val typingUsers by TypingService.typingUsers.collectAsState()
+    val typingNames = remember(typingUsers, messages) {
+        typingUsers
+            .filterKeys { it != myUsername.lowercase() }
+            .filterValues { System.currentTimeMillis() - it < TypingService.TYPING_TTL_MS }
+            .keys
+            .mapNotNull { lower ->
+                messages.lastOrNull { it.usuario.lowercase() == lower }?.usuario
+                    ?: lower.replaceFirstChar { c -> c.uppercaseChar() }
+            }
+            .distinct()
+    }
     var sending by remember { mutableStateOf(false) }
     var sendError by remember { mutableStateOf<String?>(null) }
     var uploadBusy by remember { mutableStateOf(false) }
@@ -223,6 +240,7 @@ fun PeopleChatScreen(
     DisposableEffect(Unit) {
         mediaPlayer.setOnCompletionListener { playingAudioId = null }
         onDispose {
+            TypingService.disconnect()
             try {
                 recorderRef.value?.release()
             } catch (_: Exception) {
@@ -307,6 +325,7 @@ fun PeopleChatScreen(
         val text = input.trim()
         if (text.isEmpty() || sending) return
         input = ""
+        TypingService.sendStopped(myUsername)
         enviarMensaje(text)
     }
 
@@ -462,6 +481,7 @@ fun PeopleChatScreen(
     // Actualiza el chat cada 4 segundos para que los mensajes lleguen casi en tiempo real.
     LaunchedEffect(usernameSet) {
         if (!usernameSet) return@LaunchedEffect
+        TypingService.connect()
         while (true) {
             try {
                 val fetched = PeopleChatService.fetchMessages()
@@ -861,6 +881,29 @@ fun PeopleChatScreen(
                     }
                 }
 
+                // Quien esta escribiendo ahora mismo.
+                if (typingNames.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = when (typingNames.size) {
+                                1 -> stringResource(R.string.typing_one, typingNames[0])
+                                2 -> stringResource(R.string.typing_two, typingNames[0], typingNames[1])
+                                else -> stringResource(R.string.typing_many)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        LoadingDots()
+                    }
+                }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -939,7 +982,10 @@ fun PeopleChatScreen(
                     }
                     OutlinedTextField(
                         value = input,
-                        onValueChange = { input = it },
+                        onValueChange = {
+                            input = it
+                            if (it.isNotBlank()) TypingService.sendTyping(myUsername)
+                        },
                         placeholder = { Text("Escribe un mensaje") },
                         maxLines = 4,
                         shape = RoundedCornerShape(24.dp),

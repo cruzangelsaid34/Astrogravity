@@ -142,6 +142,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.coil.compose)
+    // WebSocket para el indicador "escribiendo..." (Supabase Realtime).
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.kotlinx.serialization.json)
