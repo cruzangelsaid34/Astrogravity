@@ -355,32 +355,9 @@ fun WorkspaceScreen(
                             }
                         )
                 ) {
-                    ChatScreen(
+                    PeopleChatScreen(
                         viewModel = viewModel,
                         onNavigateToSettings = { openSettingsTrigger++ },
-                        onNavigateToFiles = {
-                            rightPanelTab = 3
-                            isRightPanelOpen = true
-                        },
-                        onNavigateToEditor = {
-                            rightPanelTab = 3
-                            isRightPanelOpen = true
-                        },
-                        onNavigateToTerminal = {
-                            rightPanelTab = 2
-                            isRightPanelOpen = true
-                        },
-                        isWideScreen = true,
-                        isRightPanelOpen = isRightPanelOpen,
-                        onToggleRightPanel = { isRightPanelOpen = !isRightPanelOpen },
-                        onOpenRightPanelTab = { tab, filePath ->
-                            if (!filePath.isNullOrBlank()) {
-                                pendingRightPanelFile = filePath
-                            }
-                            rightPanelTab = tab
-                            isRightPanelOpen = true
-                        },
-                        openDrawerRequestTrigger = openDrawerTrigger,
                         openSettingsRequestTrigger = openSettingsTrigger,
                         onSettingsSheetVisibleChange = { isOpen -> isSettingsSheetOpen = isOpen },
                         modifier = Modifier.fillMaxSize()
@@ -445,12 +422,9 @@ fun WorkspaceScreen(
             ) { view ->
                 when (view) {
                     ActiveToolView.CHAT -> {
-                        ChatScreen(
+                        PeopleChatScreen(
                             viewModel = viewModel,
-                            onNavigateToSettings = { activeView = ActiveToolView.SETTINGS },
-                            onNavigateToFiles = { activeView = ActiveToolView.FILES },
-                            onNavigateToEditor = { activeView = ActiveToolView.EDITOR },
-                            onNavigateToTerminal = { activeView = ActiveToolView.TERMINAL }
+                            onNavigateToSettings = { activeView = ActiveToolView.SETTINGS }
                         )
                     }
 

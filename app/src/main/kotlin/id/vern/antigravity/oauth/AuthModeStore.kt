@@ -58,6 +58,11 @@ object AuthModeStore {
         return prefs.getString(KEY_USERNAME, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_USERNAME
     }
 
+    fun hasUsername(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences(USERNAME_PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_USERNAME, null)?.isNotBlank() == true
+    }
+
     fun saveUsername(context: Context, name: String) {
         val clean = name.trim().take(30)
         val prefs = context.applicationContext.getSharedPreferences(USERNAME_PREFS_NAME, Context.MODE_PRIVATE)
