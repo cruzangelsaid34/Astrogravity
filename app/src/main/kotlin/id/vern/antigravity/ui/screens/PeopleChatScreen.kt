@@ -593,7 +593,7 @@ fun PeopleChatScreen(
     val pinnedMessages = messages.filter { pinnedIds.contains(it.id.toString()) }
     val listState = rememberLazyListState()
     LaunchedEffect(visibleMessages.size) {
-        if (visibleMessages.isEmpty()) return@LaunchedEffect
+        if (visibleMessages.isEmpty() || searchActive) return@LaunchedEffect
         val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
         if (lastVisible >= visibleMessages.size - 2) {
             listState.scrollToItem(visibleMessages.lastIndex)
