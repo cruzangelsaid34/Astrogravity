@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Extension
 import id.vern.antigravity.oauth.AuthMode
 import id.vern.antigravity.oauth.AuthModeStore
@@ -81,6 +82,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.ui.graphics.SolidColor
@@ -5279,32 +5281,13 @@ fun AboutSettingsPage(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Text(
-                        text = stringResource(R.string.about_repo_header),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.about_repo_name),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AntigravityBlue
-                    )
-                    Text(
-                        text = stringResource(R.string.about_repo_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
                             onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/KuatoDev/Antigravity"))
+                                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:cruzangelsaid34@gmail.com"))
                                 context.startActivity(intent)
                             },
                             shape = RoundedCornerShape(8.dp),
@@ -5312,14 +5295,13 @@ fun AboutSettingsPage(
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                imageVector = Icons.Default.Email,
                                 contentDescription = null,
-                                tint = Color.Unspecified,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = stringResource(R.string.about_btn_repo_antigravity),
+                                text = stringResource(R.string.about_btn_support),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -5328,50 +5310,48 @@ fun AboutSettingsPage(
                         }
                         OutlinedButton(
                             onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/KuatoDev/antigravity-bootstrap"))
-                                context.startActivity(intent)
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, "Descarga Astrogravity: https://github.com/cruzangelsaid34/Astrogravity/releases")
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, null))
                             },
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Terminal,
+                                imageVector = Icons.Default.Share,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = stringResource(R.string.about_btn_repo_bootstrap),
+                                text = stringResource(R.string.about_btn_share),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 textAlign = TextAlign.Center
                             )
                         }
-                        OutlinedButton(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/KuatoDev/antigravity-catalogue"))
-                                context.startActivity(intent)
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Extension,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.about_btn_repo_catalogue),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://g.dev/Angelsaid"))
+                            context.startActivity(intent)
+                        },
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_google_developer),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.about_btn_google_developer))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
@@ -5390,95 +5370,6 @@ fun AboutSettingsPage(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.about_btn_telegram_channel))
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/angelsaid.developer/"))
-                            context.startActivity(intent)
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_instagram),
-                            contentDescription = null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.about_btn_telegram_community))
-                    }
-                }
-            }
-
-            SettingsCard {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.about_contributors_header),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    val contributors = listOf(
-                        Triple(R.string.about_contrib_vern_title, R.string.about_contrib_vern_desc, "https://github.com/KuatoDev"),
-                        Triple(R.string.about_contrib_irsyad_title, R.string.about_contrib_irsyad_desc, "https://github.com/irsyadbana31"),
-                        Triple(R.string.about_contrib_douglas_title, R.string.about_contrib_douglas_desc, "https://github.com/douglasmidiacerta"),
-                        Triple(R.string.about_contrib_werdik_title, R.string.about_contrib_werdik_desc, "https://github.com/werdio325-png"),
-                        Triple(R.string.about_contrib_termux_title, R.string.about_contrib_termux_desc, "https://github.com/termux"),
-                        Triple(R.string.about_contrib_deepmind_title, R.string.about_contrib_deepmind_desc, "https://deepmind.google")
-                    )
-
-                    contributors.forEachIndexed { index, (titleRes, descRes, profileUrl) ->
-                        if (index > 0) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.15f),
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            )
-                        }
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl))
-                                    context.startActivity(intent)
-                                }
-                                .padding(vertical = 4.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(titleRes),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                    contentDescription = stringResource(R.string.common_open),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(descRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }

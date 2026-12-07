@@ -554,6 +554,9 @@
     <string name="about_btn_repo_antigravity">Antigravity</string>
     <string name="about_btn_repo_bootstrap">Bootstrap</string>
     <string name="about_btn_repo_catalogue">Skills &amp; Plugins</string>
+    <string name="about_btn_support">Soporte</string>
+    <string name="about_btn_share">Compartir</string>
+    <string name="about_btn_google_developer">Google Developer</string>
     <string name="chat_security_preset">Security Preset</string>
     <string name="security_preset_local_permissions">Local Permissions</string>
     <string name="security_preset_request_review_title">Request Review</string>
