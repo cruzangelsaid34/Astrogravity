@@ -11,7 +11,7 @@ function nowTime() { return new Date().toLocaleTimeString('es-MX', { hour: '2-di
 
 /* ---------- Ajustes (localStorage; la clave NUNCA va en el código) ---------- */
 const SETTINGS_KEY = 'antigravity-web-settings';
-const DEFAULT_SETTINGS = { apiUrl: '', provider: 'openai', model: 'gpt-4o-mini', apiKey: '', theme: 'dark' };
+const DEFAULT_SETTINGS = { apiUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/', provider: 'openai', model: 'gemini-3.8-flash', apiKey: '', theme: 'light', turbo: false };
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -342,7 +342,7 @@ function apiHeaders() {
   return headers;
 }
 function apiBody(messages) {
-  const model = settings.model || 'gpt-4o-mini';
+  const model = settings.model || 'gemini-3.8-flash';
   const system = 'Eres un agente de código que ayuda en español. Cuando necesites leer, escribir, listar archivos o ejecutar Python, responde SOLO con un bloque ```json con {"tool": "...", "args": {...}}. Herramientas: read_file {path}, write_file {path, content}, list_files {path}, run_python {code}. El usuario aprueba cada acción antes de ejecutarse.';
   if (settings.provider === 'anthropic') {
     return { model, max_tokens: 2048, system, messages: messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role, content: m.content })) };
@@ -423,7 +423,7 @@ async function streamDemo(text, onChunk) {
       const chunk = part.slice(i, i + 6);
       full += chunk;
       onChunk(chunk, full);
-      await sleep(18);
+      await sleep(settings.turbo ? 6 : 18);
     }
   }
   return full;
@@ -506,6 +506,60 @@ $('chat-form').addEventListener('submit', (e) => {
   agentTurn(text);
 });
 
+/* ---------- Controles del chat: modelo, Turbo, micrófono, nueva conversación ---------- */
+function syncTurboButton() {
+  const btn = $('turbo-btn');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', settings.turbo ? 'true' : 'false');
+  btn.classList.toggle('on', !!settings.turbo);
+}
+const chatModelEl = $('chat-model');
+if (chatModelEl) {
+  chatModelEl.addEventListener('change', () => {
+    settings = saveSettings({ model: chatModelEl.value });
+    const setModel = $('set-model');
+    if (setModel) setModel.value = chatModelEl.value;
+  });
+}
+const turboBtn = $('turbo-btn');
+if (turboBtn) {
+  turboBtn.addEventListener('click', () => {
+    settings = saveSettings({ turbo: !settings.turbo });
+    syncTurboButton();
+  });
+}
+const micBtn = $('mic-btn');
+if (micBtn) {
+  micBtn.addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setChatStatus('El dictado por voz no está disponible en este navegador.'); setTimeout(() => setChatStatus(''), 2500); return; }
+    const rec = new SR();
+    rec.lang = 'es-MX';
+    rec.interimResults = false;
+    micBtn.classList.add('listening');
+    rec.onresult = (e) => {
+      const t = e.results[0][0].transcript;
+      const input = $('chat-input');
+      input.value = (input.value + ' ' + t).trim();
+      input.focus();
+    };
+    rec.onend = () => micBtn.classList.remove('listening');
+    rec.onerror = () => { micBtn.classList.remove('listening'); setChatStatus('No se pudo usar el micrófono.'); setTimeout(() => setChatStatus(''), 2500); };
+    try { rec.start(); } catch (e) { micBtn.classList.remove('listening'); }
+  });
+}
+const attachBtn = $('chat-attach');
+if (attachBtn) attachBtn.addEventListener('click', () => $('fs-import-input').click());
+const newChatBtn = $('new-chat-btn');
+if (newChatBtn) {
+  newChatBtn.addEventListener('click', () => {
+    if (agentBusy) return;
+    chatHistory = [];
+    persistChat();
+    renderChatHistory();
+  });
+}
+
 /* ---------- Archivos: interfaz ---------- */
 let fsCurrentDir = '/';
 let editorCurrentFile = null;
@@ -514,6 +568,8 @@ async function renderFileList() {
   const listEl = $('fs-list');
   if (!listEl) return;
   $('fs-path').textContent = fsCurrentDir;
+  const fsTitle = $('fs-title');
+  if (fsTitle) fsTitle.textContent = fsCurrentDir === '/' ? 'antigravity-web' : baseName(fsCurrentDir);
   const items = await fsListDir(fsCurrentDir);
   listEl.innerHTML = '';
   if (!items.length) {
@@ -878,16 +934,22 @@ function fillSettingsForm() {
   $('set-model').value = settings.model;
   $('set-api-key').value = settings.apiKey;
   $('set-theme').value = settings.theme;
+  const chatModel = $('chat-model');
+  if (chatModel) chatModel.value = settings.model;
+  syncTurboButton();
 }
 $('settings-form').addEventListener('submit', (e) => {
   e.preventDefault();
   settings = saveSettings({
     apiUrl: $('set-api-url').value.trim(),
     provider: $('set-provider').value,
-    model: $('set-model').value.trim() || 'gpt-4o-mini',
+    model: $('set-model').value.trim() || 'gemini-3.8-flash',
     apiKey: $('set-api-key').value,
     theme: $('set-theme').value
   });
+  const chatModel = $('chat-model');
+  if (chatModel) chatModel.value = settings.model;
+  syncTurboButton();
   const note = $('settings-saved');
   note.hidden = false;
   setTimeout(() => { note.hidden = true; }, 2500);
@@ -915,4 +977,10 @@ $('set-clear').addEventListener('click', async () => {
   await renderFileList();
   termPrint('Antigravity Web — terminal lista. Escribe help para ver los comandos.');
   termPrint('Python se carga solo cuando lo usas (Pyodide).');
+  /* Pantalla de inicio: se oculta sola cuando la app está lista. */
+  const splash = $('splash');
+  if (splash) {
+    setTimeout(() => { const s = $('splash-status'); if (s) s.textContent = 'Iniciando agente…'; }, 900);
+    setTimeout(() => { splash.classList.add('done'); setTimeout(() => splash.remove(), 600); }, 1700);
+  }
 })();
