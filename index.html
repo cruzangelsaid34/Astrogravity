@@ -1,148 +1,58 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#6d28d9">
-  <meta name="description" content="Antigravity for Android — agente de código con IA en tu teléfono. Linux ARM64 local, Jetpack Compose, Google OAuth y chat web. Proyecto de la comunidad, no oficial de Google.">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Antigravity">
-  <title>Antigravity for Android — Agente de código con IA</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css">
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js" defer></script>
-  <script src="./app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antigravity for Android</title>
+<meta name="description" content="Agentes de código con IA en Android: Linux ARM64 local, bash, python y git sin PC.">
+<meta name="theme-color" content="#0d1226">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#chat">Saltar al chat</a>
-
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Antigravity — inicio">
-      <img class="brand-logo" src="./icon-192.png" alt="Logotipo de Antigravity" width="40" height="40">
-      <span class="brand-name">Antigravity</span>
-    </a>
-    <nav class="topnav" aria-label="Navegación principal">
-      <a href="#features">Funciones</a>
-      <a href="#requisitos">Requisitos</a>
-      <a href="#chat">Chat</a>
-    </nav>
-    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Cambiar entre modo oscuro y claro" aria-pressed="false">☾</button>
+<main>
+  <header class="hero">
+    <img class="logo" src="logo.png" alt="Logo de Antigravity" width="128" height="99">
+    <h1>Antigravity for Android</h1>
+    <p class="lead">Un agente de código con IA que corre en tu celular. Edita archivos y ejecuta <code>git</code>, <code>bash</code> y <code>python</code> sin PC.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/cruzangelsaid34/Antigravity/releases/latest">Descargar APK</a>
+      <button class="btn" id="install" hidden>Instalar app web</button>
+    </div>
+    <p class="note">Android 11 o superior, arm64-v8a.</p>
   </header>
 
-  <main>
-    <!-- 1. HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <img class="hero-logo" src="./icon-512.png" alt="Logotipo de Antigravity" width="96" height="96">
-      <p class="hero-eyebrow">Agente de código con IA · Android</p>
-      <h1 id="hero-title">Antigravity for Android</h1>
-      <p class="hero-desc">Tu agente de código con IA en el bolsillo: programa, revisa y despliega desde tu teléfono, con Linux ARM64 corriendo en local y el agente oficial de Google.</p>
-      <div class="hero-actions">
-        <a id="apkButton" class="btn btn-primary" href="https://github.com/cruzangelsaid34/Antigravity/releases" target="_blank" rel="noopener">⬇ Descargar APK</a>
-        <button id="installButton" class="btn btn-secondary" type="button" hidden>＋ Instalar PWA</button>
-      </div>
-      <p id="installHint" class="hero-note">También puedes instalarla desde el menú de tu navegador: “Instalar app” o “Añadir a pantalla de inicio”.</p>
-      <ul class="hero-chips" aria-label="Datos rápidos">
-        <li>Android 11+</li>
-        <li>arm64-v8a</li>
-        <li>Sin servidores: local</li>
-        <li>AGPL-3.0</li>
-      </ul>
-    </section>
+  <section aria-labelledby="t-chat">
+    <h2 id="t-chat">Prueba el chat</h2>
+    <p class="hint" id="mode">Modo demo: las respuestas son simuladas. Configura <code>API_URL</code> en app.js para conectar un servidor.</p>
+    <div class="chat" id="log" role="log" aria-live="polite"></div>
+    <form class="composer" id="form">
+      <input id="msg" type="text" placeholder="Pregunta algo sobre Antigravity" autocomplete="off" aria-label="Mensaje">
+      <button class="btn primary" type="submit">Enviar</button>
+    </form>
+    <button class="link" id="clear" type="button">Borrar historial</button>
+  </section>
 
-    <!-- 2. FEATURES -->
-    <section id="features" class="section" aria-labelledby="features-title">
-      <h2 id="features-title">Funciones</h2>
-      <p class="section-intro">Todo lo que necesitas para programar con IA, sin PC.</p>
-      <div class="cards">
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">✦</span>
-          <h3>UI Jetpack Compose</h3>
-          <p>Interfaz moderna, rápida y nativa de Android, diseñada para el móvil.</p>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">🐧</span>
-          <h3>Linux ARM64 local</h3>
-          <p>Un Linux completo corriendo en tu teléfono. Sin nube, sin esperas, tus archivos contigo.</p>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">🔐</span>
-          <h3>Agente oficial con Google OAuth</h3>
-          <p>Inicia sesión con tu cuenta de Google y usa el agente oficial de forma segura.</p>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">📦</span>
-          <h3>Gestor pkg</h3>
-          <p>Instala herramientas y paquetes con pkg, como en Termux, desde la propia app.</p>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">⚙️</span>
-          <h3>Daemon en segundo plano</h3>
-          <p>El agente sigue trabajando aunque cambies de app. Tareas largas, sin interrupciones.</p>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">🧩</span>
-          <h3>Skills y plugins</h3>
-          <p>Amplía el agente con skills y plugins de la comunidad para tus flujos de trabajo.</p>
-        </article>
-      </div>
-    </section>
+  <section aria-labelledby="t-feat">
+    <h2 id="t-feat">Qué incluye</h2>
+    <dl class="feats">
+      <dt>Interfaz móvil</dt><dd>Chat y editor de código hechos con Jetpack Compose.</dd>
+      <dt>Linux local</dt><dd>Entorno ARM64 con bash, python3 y herramientas de terminal.</dd>
+      <dt>Agente oficial</dt><dd>Usa el language_server de Antigravity con acceso por cuenta de Google (OAuth 2.0 PKCE).</dd>
+      <dt>Paquetes con pkg</dt><dd>Instala herramientas de línea de comandos desde el propio teléfono.</dd>
+      <dt>Segundo plano</dt><dd>El servicio agy-daemon ejecuta tareas programadas, vigila archivos y envía notificaciones.</dd>
+      <dt>Skills y plugins</dt><dd>Descarga extensiones de la comunidad desde el catálogo.</dd>
+    </dl>
+  </section>
 
-    <!-- 3. REQUISITOS -->
-    <section id="requisitos" class="section" aria-labelledby="requisitos-title">
-      <h2 id="requisitos-title">Requisitos</h2>
-      <ul class="req-list">
-        <li><strong>Android 11</strong> o superior</li>
-        <li><strong>Arquitectura arm64-v8a</strong> (la mayoría de los teléfonos actuales)</li>
-        <li>Cuenta de Google para el inicio de sesión del agente</li>
-        <li>Espacio libre para el entorno Linux y tus proyectos</li>
-      </ul>
-      <p class="req-note">Si tu teléfono no es arm64, la app no podrá arrancar el entorno Linux local.</p>
-    </section>
-
-    <!-- 4. CHAT WEB (DEMO) -->
-    <section id="chat" class="section" aria-labelledby="chat-title">
-      <h2 id="chat-title">Chat web</h2>
-      <p class="section-intro">Prueba la experiencia de chat. Sin backend configurado, responde en modo demo.</p>
-
-      <div class="phone" role="region" aria-label="Chat de demostración de Antigravity">
-        <div class="phone-topbar">
-          <img src="./icon-192.png" alt="" width="32" height="32" aria-hidden="true">
-          <div>
-            <strong>Antigravity</strong>
-            <span id="chatStatus" class="phone-status">Demo · sin backend</span>
-          </div>
-          <button id="clearChat" class="phone-clear" type="button" aria-label="Borrar historial del chat">🗑</button>
-        </div>
-
-        <div id="messages" class="messages" aria-live="polite" aria-label="Mensajes del chat"></div>
-
-        <form id="chatForm" class="chat-form" autocomplete="off">
-          <label class="sr-only" for="chatInput">Escribe tu mensaje</label>
-          <input id="chatInput" type="text" placeholder="Escribe un mensaje…" maxlength="2000" required>
-          <button type="submit" aria-label="Enviar mensaje">➤</button>
-        </form>
-      </div>
-
-      <p class="chat-note">El historial se guarda solo en tu teléfono (localStorage). Para conectarlo a un backend real, edita <code>API_URL</code> en <code>app.js</code>.</p>
-    </section>
-  </main>
-
-  <!-- 5. CRÉDITOS Y LICENCIA -->
-  <footer class="footer">
-    <h2>Créditos y licencia</h2>
-    <p>Antigravity for Android es un proyecto de la comunidad, <strong>no oficial de Google</strong>. Proyecto original de <strong>KuatoDev</strong>.</p>
-    <p>Gracias a: Termux · Google DeepMind · irsyadbana31 · douglasmidiacerta · werdio325-png · KuatoDev.</p>
-    <p>Licencia: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>. El código de esta PWA se distribuye bajo la misma licencia.</p>
-    <p class="footer-small">Hecho para GitHub Pages · Funciona offline tras la primera visita.</p>
+  <footer>
+    <p>Proyecto de la comunidad, no es oficial de Google. Creado por KuatoDev y colaboradores; esta página es una presentación independiente.</p>
+    <p>Créditos: <a href="https://github.com/irsyadbana31">irsyadbana31</a>, <a href="https://github.com/douglasmidiacerta">douglasmidiacerta</a>, <a href="https://github.com/werdio325-png">werdio325-png</a>, <a href="https://github.com/termux">Termux</a> y <a href="https://deepmind.google">Google DeepMind</a>.</p>
+    <p>Código original: <a href="https://github.com/KuatoDev">KuatoDev</a>. Licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.</p>
   </footer>
-
-  <div id="offlineBanner" class="offline-banner" role="status" hidden>Sin conexión — estás viendo la versión guardada.</div>
-  <noscript><p style="text-align:center;padding:1rem">Esta página necesita JavaScript para el chat y la instalación PWA.</p></noscript>
+</main>
+<script src="app.js"></script>
 </body>
 </html>
