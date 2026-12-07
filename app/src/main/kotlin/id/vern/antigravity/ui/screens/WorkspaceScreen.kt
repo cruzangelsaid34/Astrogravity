@@ -75,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -106,7 +107,9 @@ import id.vern.antigravity.ui.components.TerminalView
 import id.vern.antigravity.util.ExternalFileOpener
 import id.vern.antigravity.viewmodel.AntigravityViewModel
 import java.io.File
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class ActiveToolView {
     CHAT,
@@ -150,6 +153,47 @@ fun WorkspaceScreen(
     var isRightPanelOpen by rememberSaveable { mutableStateOf(true) }
     var rightPanelTab by rememberSaveable { mutableIntStateOf(0) }
     var communityView by rememberSaveable { mutableStateOf(CommunityView.CHAT) }
+
+    // Pantalla de carga al cambiar de seccion (Chat, Publicar,
+    // Historias, Perfil o Musica): muestra la pantalla de carga con
+    // el nombre de la seccion durante un momento breve y luego abre
+    // la seccion. Si el usuario vuelve a la seccion actual antes de
+    // que termine, se cancela el cambio.
+    var loadingSectionLabel by remember { mutableStateOf<String?>(null) }
+    val sectionScope = rememberCoroutineScope()
+    var sectionSwitchJob by remember { mutableStateOf<Job?>(null) }
+
+    fun selectCommunity(view: CommunityView, label: String) {
+        if (view == communityView) {
+            sectionSwitchJob?.cancel()
+            sectionSwitchJob = null
+            loadingSectionLabel = null
+            return
+        }
+        sectionSwitchJob?.cancel()
+        loadingSectionLabel = label
+        sectionSwitchJob = sectionScope.launch {
+            delay(450)
+            communityView = view
+            loadingSectionLabel = null
+        }
+    }
+
+    fun selectTool(view: ActiveToolView, label: String) {
+        if (view == activeView) {
+            sectionSwitchJob?.cancel()
+            sectionSwitchJob = null
+            loadingSectionLabel = null
+            return
+        }
+        sectionSwitchJob?.cancel()
+        loadingSectionLabel = label
+        sectionSwitchJob = sectionScope.launch {
+            delay(450)
+            activeView = view
+            loadingSectionLabel = null
+        }
+    }
     var pendingRightPanelFile by remember { mutableStateOf<String?>(null) }
     var openDrawerTrigger by remember { mutableIntStateOf(0) }
     var openSettingsTrigger by remember { mutableIntStateOf(0) }
@@ -275,7 +319,7 @@ fun WorkspaceScreen(
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
                                 onClick = {
-                                    communityView = CommunityView.CHAT
+                                    selectCommunity(CommunityView.CHAT, context.getString(R.string.nav_item_chat))
                                     if (isRightPanelOpen) {
                                         isRightPanelOpen = false
                                     } else {
@@ -291,7 +335,7 @@ fun WorkspaceScreen(
                                 compact = isCompactHeight,
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
-                                onClick = { communityView = CommunityView.PUBLICAR }
+                                onClick = { selectCommunity(CommunityView.PUBLICAR, context.getString(R.string.nav_item_publicar)) }
                             )
 
                             WorkspaceRailItem(
@@ -301,7 +345,7 @@ fun WorkspaceScreen(
                                 compact = isCompactHeight,
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
-                                onClick = { communityView = CommunityView.HISTORIAS }
+                                onClick = { selectCommunity(CommunityView.HISTORIAS, context.getString(R.string.nav_item_historias)) }
                             )
 
                             WorkspaceRailItem(
@@ -311,7 +355,7 @@ fun WorkspaceScreen(
                                 compact = isCompactHeight,
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
-                                onClick = { communityView = CommunityView.PERFIL }
+                                onClick = { selectCommunity(CommunityView.PERFIL, context.getString(R.string.nav_item_perfil)) }
                             )
 
                             WorkspaceRailItem(
@@ -321,7 +365,7 @@ fun WorkspaceScreen(
                                 compact = isCompactHeight,
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
-                                onClick = { communityView = CommunityView.MUSICA }
+                                onClick = { selectCommunity(CommunityView.MUSICA, context.getString(R.string.nav_item_musica)) }
                             )
 
                             WorkspaceRailItem(
@@ -458,6 +502,9 @@ fun WorkspaceScreen(
                             MusicScreen(modifier = Modifier.fillMaxSize())
                         }
                     }
+                    if (loadingSectionLabel != null) {
+                        SectionLoadingScreen(sectionName = loadingSectionLabel!!)
+                    }
                 }
 
                 AnimatedVisibility(
@@ -503,6 +550,7 @@ fun WorkspaceScreen(
             }
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f)) {
                 AnimatedContent(
                     targetState = activeView,
                     transitionSpec = {
@@ -515,7 +563,7 @@ fun WorkspaceScreen(
                         }
                     },
                     label = "MobileToolViewTransition",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize()
                 ) { view ->
                 when (view) {
                     ActiveToolView.CHAT -> {
@@ -823,12 +871,16 @@ fun WorkspaceScreen(
                         )
                     }
                 }
-            }
+                }
+                    if (loadingSectionLabel != null) {
+                        SectionLoadingScreen(sectionName = loadingSectionLabel!!)
+                    }
+                }
                 if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL || activeView == ActiveToolView.MUSICA) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.CHAT,
-                            onClick = { activeView = ActiveToolView.CHAT },
+                            onClick = { selectTool(ActiveToolView.CHAT, context.getString(R.string.nav_item_chat)) },
                             icon = {
                                 Icon(
                                     imageVector = if (activeView == ActiveToolView.CHAT) {
@@ -843,7 +895,7 @@ fun WorkspaceScreen(
                         )
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.PUBLICAR,
-                            onClick = { activeView = ActiveToolView.PUBLICAR },
+                            onClick = { selectTool(ActiveToolView.PUBLICAR, context.getString(R.string.nav_item_publicar)) },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Filled.Public,
@@ -854,7 +906,7 @@ fun WorkspaceScreen(
                         )
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.HISTORIAS,
-                            onClick = { activeView = ActiveToolView.HISTORIAS },
+                            onClick = { selectTool(ActiveToolView.HISTORIAS, context.getString(R.string.nav_item_historias)) },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Filled.AutoStories,
@@ -865,7 +917,7 @@ fun WorkspaceScreen(
                         )
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.PERFIL,
-                            onClick = { activeView = ActiveToolView.PERFIL },
+                            onClick = { selectTool(ActiveToolView.PERFIL, context.getString(R.string.nav_item_perfil)) },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Filled.Person,
@@ -876,7 +928,7 @@ fun WorkspaceScreen(
                         )
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.MUSICA,
-                            onClick = { activeView = ActiveToolView.MUSICA },
+                            onClick = { selectTool(ActiveToolView.MUSICA, context.getString(R.string.nav_item_musica)) },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Filled.MusicNote,

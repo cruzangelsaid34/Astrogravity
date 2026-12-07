@@ -193,43 +193,8 @@ fun SplashScreen(
         }
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "SplashDotAnim")
-    val dot1Scale by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800, delayMillis = 0, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Dot1"
-    )
-    val dot2Scale by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800, delayMillis = 200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Dot2"
-    )
-    val dot3Scale by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800, delayMillis = 400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Dot3"
-    )
-    val dot4Scale by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800, delayMillis = 600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Dot4"
-    )
+    // Puntos animados: animacion mas rapida y fluida que antes
+    // (500 ms en vez de 800 ms) para que la carga se sienta ligera.
 
     Surface(
         color = MaterialTheme.colorScheme.background,
@@ -412,39 +377,7 @@ fun SplashScreen(
                         }
                     }
                 } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .scale(dot1Scale)
-                                .clip(CircleShape)
-                                .background(AntigravityBlue)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .scale(dot2Scale)
-                                .clip(CircleShape)
-                                .background(AntigravityRed)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .scale(dot3Scale)
-                                .clip(CircleShape)
-                                .background(AccentYellowDark)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .scale(dot4Scale)
-                                .clip(CircleShape)
-                                .background(AntigravityGreen)
-                        )
-                    }
+                    LoadingDots()
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -472,3 +405,109 @@ fun SplashScreen(
     }
 }
 
+
+/**
+ * Puntos de colores animados de la pantalla de carga. Animacion
+ * rapida y fluida (500 ms por punto, con poco retraso entre ellos)
+ * para que la carga se sienta ligera. La usan la pantalla de
+ * inicio y la pantalla de carga al cambiar de seccion.
+ */
+@Composable
+fun LoadingDots(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "LoadingDots")
+    val delays = listOf(0, 120, 240, 360)
+    val scales = delays.map { delay ->
+        infiniteTransition.animateFloat(
+            initialValue = 0.7f,
+            targetValue = 1.15f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(500, delayMillis = delay, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "Dot$delay"
+        )
+    }
+    val colors = listOf(AntigravityBlue, AntigravityRed, AccentYellowDark, AntigravityGreen)
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        scales.forEachIndexed { index, scale ->
+            Box(
+                modifier = Modifier
+                    .size(14.dp)
+                    .scale(scale.value)
+                    .clip(CircleShape)
+                    .background(colors[index])
+            )
+        }
+    }
+}
+
+/**
+ * Pantalla de carga breve al cambiar de seccion (Chat, Publicar,
+ * Historias, Perfil o Musica): mismo estilo que la pantalla de
+ * inicio, con el logotipo, el nombre y los puntos animados, y el
+ * texto "Cargando <seccion>…". Es solo visual y dura menos de
+ * medio segundo; no arranca el motor ni pide permisos.
+ */
+@Composable
+fun SectionLoadingScreen(
+    sectionName: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        modifier = modifier.fillMaxSize()
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .padding(24.dp)
+                    .fillMaxWidth()
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                    contentDescription = stringResource(id = R.string.app_name),
+                    modifier = Modifier.size(96.dp)
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = stringResource(id = R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = stringResource(R.string.splash_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                LoadingDots()
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = stringResource(R.string.section_loading, sectionName),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}

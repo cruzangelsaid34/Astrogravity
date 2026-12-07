@@ -1,5 +1,6 @@
 package id.vern.antigravity.ui.screens
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import androidx.compose.foundation.background
@@ -28,14 +29,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import id.vern.antigravity.service.MusicNotificationService
 
 /**
  * Reproductor del stream de musica en vivo (Zeno FM).
@@ -65,6 +69,19 @@ object MusicStreamPlayer {
 
     private var player: MediaPlayer? = null
 
+    private var appContext: Context? = null
+
+    /** Guarda el contexto para mostrar/quitar la notificacion de musica. */
+    fun attach(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    /** Cambia el estado y sincroniza la notificacion de musica. */
+    private fun updateState(newState: State) {
+        state = newState
+        appContext?.let { MusicNotificationService.sync(it) }
+    }
+
     /** Play / pausa: si no hay nada cargado, conecta con el stream. */
     fun toggle() {
         when (state) {
@@ -78,9 +95,9 @@ object MusicStreamPlayer {
     fun pause() {
         try {
             player?.pause()
-            state = State.PAUSED
+            updateState(State.PAUSED)
         } catch (e: Exception) {
-            state = State.ERROR
+            updateState(State.ERROR)
             errorMessage = "No se pudo pausar la música."
         }
     }
@@ -88,9 +105,9 @@ object MusicStreamPlayer {
     fun resume() {
         try {
             player?.start()
-            state = State.PLAYING
+            updateState(State.PLAYING)
         } catch (e: Exception) {
-            state = State.ERROR
+            updateState(State.ERROR)
             errorMessage = "No se pudo reanudar la música."
         }
     }
@@ -101,14 +118,14 @@ object MusicStreamPlayer {
 
     fun stop() {
         releasePlayer()
-        state = State.IDLE
+        updateState(State.IDLE)
         errorMessage = null
     }
 
     private fun startStream() {
         releasePlayer()
         errorMessage = null
-        state = State.LOADING
+        updateState(State.LOADING)
         try {
             player = MediaPlayer().apply {
                 setAudioAttributes(
@@ -119,18 +136,18 @@ object MusicStreamPlayer {
                 )
                 setDataSource(STREAM_URL)
                 setOnPreparedListener {
-                    state = State.PLAYING
+                    updateState(State.PLAYING)
                     it.start()
                 }
                 setOnErrorListener { _, _, _ ->
-                    state = State.ERROR
+                    updateState(State.ERROR)
                     errorMessage = "No se pudo conectar con el stream. Revisa tu internet."
                     true
                 }
                 prepareAsync()
             }
         } catch (e: Exception) {
-            state = State.ERROR
+            updateState(State.ERROR)
             errorMessage = "No se pudo conectar con el stream. Revisa tu internet."
         }
     }
@@ -147,6 +164,12 @@ object MusicStreamPlayer {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        MusicStreamPlayer.attach(context)
+        // Si la musica ya esta sonando al entrar, asegurar la notificacion.
+        MusicNotificationService.sync(context)
+    }
     val state = MusicStreamPlayer.state
     val errorMessage = MusicStreamPlayer.errorMessage
 

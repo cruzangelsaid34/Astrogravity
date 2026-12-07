@@ -423,6 +423,19 @@
     <string name="notification_action_stop">Stop</string>
     <string name="notification_action_restart">Restart</string>
 
+    <string name="music_notification_channel_name">Música</string>
+    <string name="music_notification_channel_desc">Controles de la música en vivo de Astrogravity.</string>
+    <string name="music_notification_title">Música en vivo</string>
+    <string name="music_notification_live">Astrogravity • En vivo</string>
+    <string name="music_notification_connecting">Conectando con el stream…</string>
+    <string name="music_notification_playing">● Sonando en vivo</string>
+    <string name="music_notification_paused">En pausa</string>
+    <string name="music_notification_action_play">Reproducir</string>
+    <string name="music_notification_action_pause">Pausar</string>
+    <string name="music_notification_action_stop">Detener</string>
+
+    <string name="section_loading">Cargando %1$s…</string>
+
     <string name="terminal_status_busy">Terminal: Busy</string>
     <string name="terminal_status_ready">Terminal: Ready</string>
     <string name="terminal_action_clear">Clear</string>

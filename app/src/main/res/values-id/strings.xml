@@ -423,6 +423,19 @@
     <string name="notification_action_stop">Stop</string>
     <string name="notification_action_restart">Restart</string>
 
+    <string name="music_notification_channel_name">Musik</string>
+    <string name="music_notification_channel_desc">Kontrol musik live Astrogravity.</string>
+    <string name="music_notification_title">Musik live</string>
+    <string name="music_notification_live">Astrogravity • Live</string>
+    <string name="music_notification_connecting">Menghubungkan ke stream…</string>
+    <string name="music_notification_playing">● Sedang diputar live</string>
+    <string name="music_notification_paused">Dijeda</string>
+    <string name="music_notification_action_play">Putar</string>
+    <string name="music_notification_action_pause">Jeda</string>
+    <string name="music_notification_action_stop">Berhenti</string>
+
+    <string name="section_loading">Memuat %1$s…</string>
+
     <string name="terminal_status_busy">Terminal: Sibuk</string>
     <string name="terminal_status_ready">Terminal: Siap</string>
     <string name="terminal_action_clear">Bersihkan</string>

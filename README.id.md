@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="app/src/main/res/drawable-nodpi/ic_launcher_logo.png" alt="Logo Antigravity" width="88" height="88" style="border-radius: 18px;" />
+  <img src="app/src/main/res/drawable-nodpi/ic_launcher_logo.png" alt="Logo Astrogravity" width="88" height="88" style="border-radius: 18px;" />
 
-  # Antigravity for Android
+  # Astrogravity
 
   <p align="center">
     <a href="README.md"><img src="https://img.shields.io/badge/English-007ACC?style=for-the-badge" alt="English" /></a>
@@ -18,25 +18,24 @@
 
   <br /><br />
 
-  <img src="assets/banner.png" alt="Antigravity for Android Showcase" width="100%" />
+  <img src="assets/banner.png" alt="Astrogravity Showcase" width="100%" />
 
 </div>
 
-Antigravity for Android adalah aplikasi untuk menjalankan Google Antigravity AI coding agent langsung di HP Android. Aplikasi ini menyediakan userspace Linux ARM64 lokal dengan UI Jetpack Compose, sehingga agent bisa langsung akses workspace project, edit code, dan eksekusi command terminal (`git`, `bash`, `python`, `pkg`) langsung dari HP tanpa butuh PC.
+**Astrogravity** adalah jejaring sosial yang dibuat oleh **Angel Said**. Ngobrol dengan orang lain, publikasikan foto dan video, bagikan cerita, dengarkan musik dan banyak lagi, semuanya dari HP Anda.
+
+> Dibuat oleh Angel Said.
 
 ## Fitur
 
-- **UI Jetpack Compose**: Tampilan chat dan code editor ringan untuk layar HP.
-- **Userspace Linux Lokal**: Environment ARM64 dengan `bash`, `python3`, dan CLI tools.
-- **Engine Resmi Antigravity**: Menjalankan binary `language_server` resmi via login Google OAuth 2.0 PKCE.
-- **Package Manager `pkg`**: Package manager bawaan (Bash & AWK) untuk install tools langsung di terminal.
-- **Background Daemon (`agy-daemon`)**: Service background untuk cron task, file watcher, dan notifikasi status bar.
-- **Skills & Plugins**: Mengambil skills dan plugins komunitas langsung dari katalog.
-
-## Repo Terkait
-
-- [KuatoDev/antigravity-bootstrap](https://github.com/KuatoDev/antigravity-bootstrap) — Rootfs Linux ARM64 yang diekstrak saat pertama kali aplikasi dibuka.
-- [KuatoDev/antigravity-catalogue](https://github.com/KuatoDev/antigravity-catalogue) — Katalog skills dan plugins. Submit pull request ke sini jika ingin menambahkan skill buatan sendiri :)
+- **Chat untuk orang**: ngobrol dengan orang lain lewat internet, gaya WhatsApp, dengan nama pengguna Anda (maks. 30 karakter). AngelSaid menampilkan tanda centang verifikasi ✅.
+- **Publikasikan**: bagikan foto, video dan postingan teks di dinding, dengan suka, komentar dan favorit.
+- **Cerita**: foto dan video hingga 3 menit, terlihat selama 24 jam.
+- **Profil**: foto profil, foto sampul dan deskripsi (bio).
+- **Musik**: pemutar musik live dengan kontrol play/pause dan notifikasi saat diputar.
+- **Notifikasi**: dapatkan pemberitahuan saat ada pesan baru.
+- **Cari orang**: temukan orang berdasarkan nama pengguna dan lihat postingan mereka.
+- **Userspace Linux lokal**: environment ARM64 dengan `bash`, `python3`, dan CLI tools, dengan UI Jetpack Compose dan terminal di HP Anda, tanpa PC.
 
 ## Persyaratan
 
@@ -45,31 +44,12 @@ Antigravity for Android adalah aplikasi untuk menjalankan Google Antigravity AI 
 
 ## Komunitas
 
-- **Channel Telegram**: [t.me/vernkuato](https://t.me/vernkuato)
-- **Grup Telegram**: [t.me/kuatodevprojects](https://t.me/kuatodevprojects)
-
-## Donasi
-
-Jika Antigravity for Android bermanfaat untuk Anda dan ingin mendukung pengembangannya, Anda dapat berdonasi melalui:
-
-<div align="center">
-
-  <a href="https://saweria.co/kuatodev">
-    <img src="assets/saweria-qr.png" alt="QR Code Saweria" width="180" height="180" style="border-radius: 12px; background: white; padding: 8px;" />
-  </a>
-
-  <br />
-
-  [![Saweria](https://img.shields.io/badge/Saweria-kuatodev-FAAE2B?style=for-the-badge&logo=coffee&logoColor=black)](https://saweria.co/kuatodev)
-  &nbsp;
-  [![PayPal](https://img.shields.io/badge/PayPal-vernkuato-00457C?style=for-the-badge&logo=paypal&logoColor=white)](http://paypal.me/vernkuato)
-
-  <p><sub>Scan kode QR di atas atau kunjungi <strong><a href="https://saweria.co/kuatodev">Saweria</a></strong> (QRIS, GoPay, OVO, Dana, LinkAja) atau <strong><a href="http://paypal.me/vernkuato">PayPal</a></strong>.</sub></p>
-
-</div>
+- **Instagram**: [instagram.com/angelsaid.developer](https://www.instagram.com/angelsaid.developer/)
 
 ## Credits
 
+- **Angel Said** — Pembuat Astrogravity.
+- **[KuatoDev](https://github.com/KuatoDev)** — Proyek Antigravity for Android asli yang menjadi dasar aplikasi ini.
 - **[Muhamad Irsyad Al Bana (irsyadbana31)](https://github.com/irsyadbana31)**: Streaming pemikiran langsung ACP, sinkronisasi kuota Cloud Code, pembuka berkas FileProvider, dan notifikasi penyelesaian.
 - **[Douglas (douglasmidiacerta)](https://github.com/douglasmidiacerta)**: Status eksekusi agen pada notifikasi latar depan dan lokalisasi bahasa Portugis.
 - **[Werdik (werdio325-png)](https://github.com/werdio325-png)** — `pkg`, `agy-daemon`, dan script userspace.
