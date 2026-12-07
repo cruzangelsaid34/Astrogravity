@@ -1,58 +1,169 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Antigravity for Android</title>
-<meta name="description" content="Agentes de código con IA en Android: Linux ARM64 local, bash, python y git sin PC.">
-<meta name="theme-color" content="#0d1226">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#4a90ff">
+<meta name="description" content="Antigravity Web: agente de código con IA que corre en el navegador del celular.">
+<title>Antigravity Web</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js" defer></script>
+<script type="importmap">
+{
+  "imports": {
+    "@codemirror/state": "https://cdn.jsdelivr.net/npm/@codemirror/state@6.5.2/dist/index.js",
+    "@codemirror/basic-setup": "https://cdn.jsdelivr.net/npm/@codemirror/basic-setup@0.20.0/dist/index.js",
+    "@codemirror/view": "https://cdn.jsdelivr.net/npm/@codemirror/view@6.36.0/dist/index.js",
+    "@codemirror/commands": "https://cdn.jsdelivr.net/npm/@codemirror/commands@6.8.1/dist/index.js",
+    "@codemirror/language": "https://cdn.jsdelivr.net/npm/@codemirror/language@6.11.0/dist/index.js",
+    "@codemirror/search": "https://cdn.jsdelivr.net/npm/@codemirror/search@6.5.11/dist/index.js",
+    "@codemirror/autocomplete": "https://cdn.jsdelivr.net/npm/@codemirror/autocomplete@6.18.6/dist/index.js",
+    "@codemirror/lint": "https://cdn.jsdelivr.net/npm/@codemirror/lint@6.8.6/dist/index.js",
+    "@codemirror/lang-python": "https://cdn.jsdelivr.net/npm/@codemirror/lang-python@6.2.0/dist/index.js",
+    "@codemirror/lang-javascript": "https://cdn.jsdelivr.net/npm/@codemirror/lang-javascript@6.3.1/dist/index.js",
+    "@codemirror/lang-html": "https://cdn.jsdelivr.net/npm/@codemirror/lang-html@6.10.0/dist/index.js",
+    "@codemirror/lang-css": "https://cdn.jsdelivr.net/npm/@codemirror/lang-css@6.3.1/dist/index.js",
+    "@codemirror/lang-markdown": "https://cdn.jsdelivr.net/npm/@codemirror/lang-markdown@6.3.2/dist/index.js",
+    "@lezer/common": "https://cdn.jsdelivr.net/npm/@lezer/common@1.4.3/dist/index.js",
+    "@lezer/python": "https://cdn.jsdelivr.net/npm/@lezer/python@1.1.0/dist/index.js",
+    "@lezer/javascript": "https://cdn.jsdelivr.net/npm/@lezer/javascript@1.5.0/dist/index.js",
+    "@lezer/html": "https://cdn.jsdelivr.net/npm/@lezer/html@1.3.10/dist/index.js",
+    "@lezer/css": "https://cdn.jsdelivr.net/npm/@lezer/css@1.3.0/dist/index.js",
+    "@lezer/markdown": "https://cdn.jsdelivr.net/npm/@lezer/markdown@1.4.2/dist/index.js",
+    "@lezer/highlight": "https://cdn.jsdelivr.net/npm/@lezer/highlight@1.2.1/dist/index.js",
+    "@lezer/lr": "https://cdn.jsdelivr.net/npm/@lezer/lr@1.4.2/dist/index.js",
+    "style-mod": "https://cdn.jsdelivr.net/npm/style-mod@4.1.2/dist/index.js",
+    "w3c-keyname": "https://cdn.jsdelivr.net/npm/w3c-keyname@2.2.8/dist/index.js",
+    "crelt": "https://cdn.jsdelivr.net/npm/crelt@1.0.6/dist/index.js"
+  }
+}
+</script>
 </head>
 <body>
-<main>
-  <header class="hero">
-    <img class="logo" src="logo.png" alt="Logo de Antigravity" width="128" height="99">
-    <h1>Antigravity for Android</h1>
-    <p class="lead">Un agente de código con IA que corre en tu celular. Edita archivos y ejecuta <code>git</code>, <code>bash</code> y <code>python</code> sin PC.</p>
-    <div class="actions">
-      <a class="btn primary" href="https://github.com/cruzangelsaid34/Antigravity/releases/latest">Descargar APK</a>
-      <button class="btn" id="install" hidden>Instalar app web</button>
-    </div>
-    <p class="note">Android 11 o superior, arm64-v8a.</p>
-  </header>
+<a class="skip-link" href="#chat-input">Saltar al chat</a>
+<header class="app-header">
+  <img class="logo" src="./icon-192.png" alt="Logotipo de Antigravity Web" width="40" height="40">
+  <div class="header-title">
+    <h1>Antigravity Web</h1>
+    <p class="subtitle">Agente de código con IA, en tu navegador</p>
+  </div>
+  <button id="install-btn" class="btn btn-accent" type="button" hidden>Instalar app</button>
+  <span id="net-status" class="net-status" role="status">En línea</span>
+</header>
 
-  <section aria-labelledby="t-chat">
-    <h2 id="t-chat">Prueba el chat</h2>
-    <p class="hint" id="mode">Modo demo: las respuestas son simuladas. Configura <code>API_URL</code> en app.js para conectar un servidor.</p>
-    <div class="chat" id="log" role="log" aria-live="polite"></div>
-    <form class="composer" id="form">
-      <input id="msg" type="text" placeholder="Pregunta algo sobre Antigravity" autocomplete="off" aria-label="Mensaje">
-      <button class="btn primary" type="submit">Enviar</button>
+<main id="main">
+  <!-- CHAT -->
+  <section id="screen-chat" class="screen active" aria-label="Chat">
+    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+    <div id="tool-queue" class="tool-queue"></div>
+    <div id="chat-status" class="chat-status" hidden></div>
+    <form id="chat-form" class="chat-form">
+      <label class="visually-hidden" for="chat-input">Escribe un mensaje al agente</label>
+      <textarea id="chat-input" rows="1" placeholder="Pide código, explica un error, crea un archivo…" autocomplete="off"></textarea>
+      <button id="chat-send" class="btn btn-primary" type="submit">Enviar</button>
+      <button id="chat-stop" class="btn btn-danger" type="button" hidden>Detener</button>
     </form>
-    <button class="link" id="clear" type="button">Borrar historial</button>
+    <p class="hint">Modo demo si no configuras una API en Ajustes. El agente pide tu aprobación antes de leer o escribir archivos.</p>
   </section>
 
-  <section aria-labelledby="t-feat">
-    <h2 id="t-feat">Qué incluye</h2>
-    <dl class="feats">
-      <dt>Interfaz móvil</dt><dd>Chat y editor de código hechos con Jetpack Compose.</dd>
-      <dt>Linux local</dt><dd>Entorno ARM64 con bash, python3 y herramientas de terminal.</dd>
-      <dt>Agente oficial</dt><dd>Usa el language_server de Antigravity con acceso por cuenta de Google (OAuth 2.0 PKCE).</dd>
-      <dt>Paquetes con pkg</dt><dd>Instala herramientas de línea de comandos desde el propio teléfono.</dd>
-      <dt>Segundo plano</dt><dd>El servicio agy-daemon ejecuta tareas programadas, vigila archivos y envía notificaciones.</dd>
-      <dt>Skills y plugins</dt><dd>Descarga extensiones de la comunidad desde el catálogo.</dd>
-    </dl>
+  <!-- ARCHIVOS -->
+  <section id="screen-files" class="screen" aria-label="Archivos">
+    <div class="toolbar">
+      <button id="fs-up" class="btn" type="button">↑ Subir</button>
+      <span id="fs-path" class="fs-path">/</span>
+      <button id="fs-new-file" class="btn" type="button">+ Archivo</button>
+      <button id="fs-new-dir" class="btn" type="button">+ Carpeta</button>
+    </div>
+    <div class="toolbar">
+      <button id="fs-import" class="btn" type="button">Importar</button>
+      <button id="fs-export" class="btn" type="button">Exportar .zip</button>
+      <input id="fs-import-input" type="file" multiple hidden>
+    </div>
+    <ul id="fs-list" class="fs-list"></ul>
+    <p class="hint">Los archivos se guardan en tu dispositivo (IndexedDB). Nada sale de tu celular salvo que tú lo exportes.</p>
   </section>
 
-  <footer>
-    <p>Proyecto de la comunidad, no es oficial de Google. Creado por KuatoDev y colaboradores; esta página es una presentación independiente.</p>
-    <p>Créditos: <a href="https://github.com/irsyadbana31">irsyadbana31</a>, <a href="https://github.com/douglasmidiacerta">douglasmidiacerta</a>, <a href="https://github.com/werdio325-png">werdio325-png</a>, <a href="https://github.com/termux">Termux</a> y <a href="https://deepmind.google">Google DeepMind</a>.</p>
-    <p>Código original: <a href="https://github.com/KuatoDev">KuatoDev</a>. Licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.</p>
-  </footer>
+  <!-- EDITOR -->
+  <section id="screen-editor" class="screen" aria-label="Editor">
+    <div class="toolbar">
+      <label for="editor-file">Archivo</label>
+      <select id="editor-file"></select>
+      <span id="editor-saved" class="saved-indicator" role="status">Guardado</span>
+    </div>
+    <div id="editor-wrap" class="editor-wrap">
+      <textarea id="editor-fallback" aria-label="Editor de código" spellcheck="false"></textarea>
+    </div>
+    <p class="hint">Guardado automático en el sistema de archivos virtual. Si CodeMirror no carga (sin red), se usa el editor simple.</p>
+  </section>
+
+  <!-- TERMINAL -->
+  <section id="screen-terminal" class="screen" aria-label="Terminal">
+    <div id="py-progress" class="py-progress" hidden>
+      <p>Cargando Python (Pyodide)… <span id="py-progress-text">0%</span></p>
+      <progress id="py-progress-bar" max="100" value="0"></progress>
+    </div>
+    <div id="term-output" class="term-output" aria-live="polite"></div>
+    <form id="term-form" class="term-form">
+      <label class="visually-hidden" for="term-input">Comando de terminal</label>
+      <span class="term-prompt" aria-hidden="true">$</span>
+      <input id="term-input" type="text" placeholder="help · ls · python main.py" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn btn-primary" type="submit">Ejecutar</button>
+    </form>
+    <p class="hint">Comandos: ls, cat, cd, mkdir, rm, echo, pwd, clear, help, python &lt;archivo&gt;, py &lt;código&gt;.</p>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="screen-settings" class="screen" aria-label="Ajustes">
+    <form id="settings-form" class="settings-form">
+      <h2>Ajustes</h2>
+      <label for="set-api-url">URL de la API (endpoint POST /v1/chat)</label>
+      <input id="set-api-url" type="url" inputmode="url" placeholder="https://tu-proxy.example.com/v1/chat" autocomplete="off">
+      <p class="hint">Vacía = modo demo con respuestas simuladas. Compatible con OpenAI y Anthropic.</p>
+
+      <label for="set-provider">Proveedor</label>
+      <select id="set-provider">
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic</option>
+      </select>
+
+      <label for="set-model">Modelo</label>
+      <input id="set-model" type="text" placeholder="gpt-4o-mini" autocomplete="off">
+
+      <label for="set-api-key">Clave de API (opcional)</label>
+      <input id="set-api-key" type="password" placeholder="Se guarda solo en este dispositivo" autocomplete="off">
+      <p class="hint">Tu clave nunca va en el código: se guarda solo en el localStorage de tu celular. Se recomienda usar un proxy propio en lugar de exponer la clave.</p>
+
+      <label for="set-theme">Tema</label>
+      <select id="set-theme">
+        <option value="dark">Oscuro</option>
+        <option value="light">Claro</option>
+      </select>
+
+      <button class="btn btn-primary" type="submit">Guardar ajustes</button>
+      <button id="set-clear" class="btn btn-danger" type="button">Borrar todos los datos</button>
+      <p id="settings-saved" class="saved-indicator" role="status" hidden>Ajustes guardados</p>
+    </form>
+    <div class="about">
+      <h2>Acerca de</h2>
+      <p>Antigravity Web es un proyecto independiente inspirado en <strong>Antigravity for Android</strong> (KuatoDev, licencia AGPL-3.0). No es un proyecto oficial de Google.</p>
+      <p>No ejecuta Linux real ni el agente original de Antigravity: el código Python corre con Pyodide (WebAssembly) dentro del navegador y el agente es un cliente de chat que usa la API que tú configures.</p>
+      <p>Licencia: GNU AGPL-3.0.</p>
+    </div>
+  </section>
 </main>
-<script src="app.js"></script>
+
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <button type="button" data-screen="chat" class="nav-btn active" aria-current="page">💬<span>Chat</span></button>
+  <button type="button" data-screen="files" class="nav-btn">📁<span>Archivos</span></button>
+  <button type="button" data-screen="editor" class="nav-btn">📝<span>Editor</span></button>
+  <button type="button" data-screen="terminal" class="nav-btn">⌨️<span>Terminal</span></button>
+  <button type="button" data-screen="settings" class="nav-btn">⚙️<span>Ajustes</span></button>
+</nav>
+
+<script src="./app.js"></script>
 </body>
 </html>

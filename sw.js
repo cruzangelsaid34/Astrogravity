@@ -1,21 +1,93 @@
-const V = 'antigravity-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET') return;
-  const u = new URL(r.url);
-  if (u.origin !== location.origin) return; // API y CDN: red directa
-  e.respondWith(
-    caches.match(r).then(hit => hit || fetch(r).then(res => {
-      const copy = res.clone();
-      caches.open(V).then(c => c.put(r, copy));
-      return res;
-    }).catch(() => r.mode === 'navigate' ? caches.match('index.html') : undefined))
+/* Antigravity Web — Service Worker */
+const CACHE_VERSION = 'antigravity-web-v1';
+const SHELL_CACHE = CACHE_VERSION + '-shell';
+const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
+
+/* Precache: debe coincidir EXACTAMENTE con los archivos del shell. */
+const PRECACHE = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192-maskable.png',
+  './icon-512-maskable.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.map((key) => {
+        if (key !== SHELL_CACHE && key !== RUNTIME_CACHE) return caches.delete(key);
+        return undefined;
+      }))
+    ).then(() => self.clients.claim())
+  );
+});
+
+function isCDN(url) {
+  return url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'cdnjs.cloudflare.com';
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  /* Navegación: network-first, con fallback offline al shell. */
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  /* Shell propio: cache-first. */
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(request, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  /* CDN (marked, JSZip, Pyodide, CodeMirror): cache al usarse, con respaldo de red. */
+  if (isCDN(url)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const network = fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || network;
+      })
+    );
+  }
 });
