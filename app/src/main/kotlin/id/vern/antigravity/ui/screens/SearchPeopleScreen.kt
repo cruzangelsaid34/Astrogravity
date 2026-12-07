@@ -46,6 +46,7 @@ import id.vern.antigravity.oauth.AuthModeStore
 import id.vern.antigravity.peoplechat.CommunityPerson
 import id.vern.antigravity.peoplechat.CommunityPost
 import id.vern.antigravity.peoplechat.CommunityService
+import id.vern.antigravity.peoplechat.PresenceService
 import id.vern.antigravity.peoplechat.formatCommunityDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -315,12 +316,18 @@ private fun PersonRow(
                 nombre = person.nombre
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = person.nombre +
-                    if (person.nombre == AuthModeStore.DEFAULT_USERNAME) " ✅" else "",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Column {
+                Text(
+                    text = person.nombre +
+                        if (person.nombre == AuthModeStore.DEFAULT_USERNAME) " ✅" else "",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (PresenceService.isOnline(person.ultimaActividad)) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    OnlineIndicator()
+                }
+            }
         }
     }
 }

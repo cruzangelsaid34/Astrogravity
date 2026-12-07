@@ -117,7 +117,12 @@ fun StoriesScreen(modifier: Modifier = Modifier) {
 
     val usernameSet = AuthModeStore.hasUsername(context)
     val myUsername = AuthModeStore.getUsername(context)
-    val myAvatar = PeopleProfileStore.getAvatarUrl(context)
+    // Con el perfil privado no se comparte la foto en las historias nuevas.
+    val myAvatar = if (PeopleProfileStore.isPerfilPublico(context)) {
+        PeopleProfileStore.getAvatarUrl(context)
+    } else {
+        ""
+    }
 
     var stories by remember { mutableStateOf<List<CommunityStory>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }

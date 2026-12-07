@@ -28,10 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
+import id.vern.antigravity.oauth.PinStore
 import id.vern.antigravity.service.AgentCompletionNotification
 import id.vern.antigravity.ui.components.DialogBlurState
 import id.vern.antigravity.ui.components.AppUpdateDialog
 import id.vern.antigravity.util.UpdateChecker
+import id.vern.antigravity.ui.screens.PinLockScreen
 import id.vern.antigravity.ui.screens.SplashScreen
 import id.vern.antigravity.ui.screens.WorkspaceScreen
 import id.vern.antigravity.ui.theme.AntigravityTheme
@@ -74,6 +76,9 @@ class MainActivity : ComponentActivity() {
             ) {
                 val startDestination = AppDestination.SPLASH
                 var currentScreen by remember { mutableStateOf(startDestination) }
+                // Si hay clave (PIN), la app pide la clave despues de la
+                // pantalla de inicio y antes de entrar.
+                var pinUnlocked by remember { mutableStateOf(!PinStore.hasPin(this@MainActivity)) }
                 val isBlurActive = DialogBlurState.isBlurActive
                 val blurRadius by animateDpAsState(
                     targetValue = if (isBlurActive) 22.dp else 0.dp,
@@ -104,7 +109,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             AppDestination.WORKSPACE -> {
-                                WorkspaceScreen(viewModel = viewModel)
+                                if (pinUnlocked) {
+                                    WorkspaceScreen(viewModel = viewModel)
+                                } else {
+                                    PinLockScreen(onUnlocked = { pinUnlocked = true })
+                                }
                             }
                         }
                     }

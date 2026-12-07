@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Bookmark
@@ -101,7 +102,12 @@ fun PublishScreen(modifier: Modifier = Modifier) {
 
     val usernameSet = AuthModeStore.hasUsername(context)
     val myUsername = AuthModeStore.getUsername(context)
-    val myAvatar = PeopleProfileStore.getAvatarUrl(context)
+    // Con el perfil privado no se comparte la foto en lo nuevo que publiques.
+    val myAvatar = if (PeopleProfileStore.isPerfilPublico(context)) {
+        PeopleProfileStore.getAvatarUrl(context)
+    } else {
+        ""
+    }
 
     var posts by remember { mutableStateOf<List<CommunityPost>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -607,6 +613,28 @@ fun AuthorAvatar(
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
+    }
+}
+
+/** Punto verde con el texto "En línea" para quien está usando la app. */
+@Composable
+fun OnlineIndicator(modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF22C55E))
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = "En línea",
+            style = MaterialTheme.typography.labelSmall,
+            color = Color(0xFF22C55E)
+        )
     }
 }
 

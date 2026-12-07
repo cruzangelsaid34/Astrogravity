@@ -27,6 +27,7 @@ object PeopleProfileStore {
     private const val KEY_PUBLICACIONES_FAVORITAS = "publicaciones_favoritas"
     private const val KEY_PUBLICACIONES_MEGUSTA = "publicaciones_megusta"
     private const val KEY_BORRADO_AUTOMATICO_SEGUNDOS = "borrado_automatico_segundos"
+    private const val KEY_PERFIL_PUBLICO = "perfil_publico"
 
     const val MAX_DESCRIPCION = 150
     const val FONDO_PREDETERMINADO = "predeterminado"
@@ -97,6 +98,22 @@ object PeopleProfileStore {
 
     fun setBorradoAutomaticoSegundos(context: Context, segundos: Long) {
         prefs(context).edit().putLong(KEY_BORRADO_AUTOMATICO_SEGUNDOS, segundos.coerceAtLeast(0L)).apply()
+    }
+
+    /**
+     * Perfil publico o privado (por defecto publico).
+     *
+     * No hay tabla en Supabase para guardar este ajuste y la anon key
+     * no puede crear tablas, asi que vive en el telefono. Con el perfil
+     * privado, tu foto no se comparte en tus publicaciones, historias
+     * y comentarios nuevos: los demas ven tu inicial en vez de tu foto.
+     * Lo ya publicado antes mantiene su foto.
+     */
+    fun isPerfilPublico(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_PERFIL_PUBLICO, true)
+
+    fun setPerfilPublico(context: Context, publico: Boolean) {
+        prefs(context).edit().putBoolean(KEY_PERFIL_PUBLICO, publico).apply()
     }
 
     /**

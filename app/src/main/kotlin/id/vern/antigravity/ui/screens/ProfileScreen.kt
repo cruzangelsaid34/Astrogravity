@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -84,6 +85,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var avatarUrl by remember { mutableStateOf(PeopleProfileStore.getAvatarUrl(context)) }
     var portadaUrl by remember { mutableStateOf(PeopleProfileStore.getFotoPortada(context)) }
     var descripcion by remember { mutableStateOf(PeopleProfileStore.getDescripcion(context)) }
+    var perfilPublico by remember { mutableStateOf(PeopleProfileStore.isPerfilPublico(context)) }
 
     var editingBio by remember { mutableStateOf(false) }
     var bioDraft by remember { mutableStateOf(descripcion) }
@@ -249,6 +251,16 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OnlineIndicator()
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (perfilPublico) "Perfil público" else "Perfil privado",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -319,6 +331,36 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                         text = uploadError ?: "",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Perfil público",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (perfilPublico) {
+                                "Tu foto se comparte en tus publicaciones, historias y comentarios."
+                            } else {
+                                "Tu foto no se comparte en lo nuevo que publiques: los demás verán tu inicial."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = perfilPublico,
+                        onCheckedChange = {
+                            PeopleProfileStore.setPerfilPublico(context, it)
+                            perfilPublico = it
+                        }
                     )
                 }
 

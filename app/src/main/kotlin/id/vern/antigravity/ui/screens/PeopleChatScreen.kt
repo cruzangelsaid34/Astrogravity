@@ -83,6 +83,7 @@ import id.vern.antigravity.oauth.AuthModeStore
 import id.vern.antigravity.peoplechat.PeopleChatService
 import id.vern.antigravity.peoplechat.PeopleMessage
 import id.vern.antigravity.peoplechat.PeopleProfileStore
+import id.vern.antigravity.peoplechat.PresenceService
 import id.vern.antigravity.viewmodel.AntigravityViewModel
 import java.io.File
 import java.time.OffsetDateTime
@@ -165,6 +166,11 @@ fun PeopleChatScreen(
     var nameDraft by remember { mutableStateOf(AuthModeStore.getUsername(context)) }
 
     var messages by remember { mutableStateOf<List<PeopleMessage>>(emptyList()) }
+
+    // Quien esta en linea: usuarios con un mensaje en los ultimos 5 minutos.
+    val onlineUsers = remember(messages) {
+        PresenceService.onlineUsersFromMessages(messages)
+    }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
@@ -724,6 +730,7 @@ fun PeopleChatScreen(
                             PeopleMessageBubble(
                                 msg = msg,
                                 isMine = msg.usuario == myUsername,
+                                isOnline = onlineUsers.contains(msg.usuario.lowercase()),
                                 playingAudioId = playingAudioId,
                                 onLongPress = { menuTarget = it },
                                 onToggleAudio = { toggleAudio(it) },
@@ -1069,6 +1076,7 @@ fun PeopleChatScreen(
 private fun PeopleMessageBubble(
     msg: PeopleMessage,
     isMine: Boolean,
+    isOnline: Boolean = false,
     playingAudioId: Long?,
     onLongPress: (PeopleMessage) -> Unit,
     onToggleAudio: (PeopleMessage) -> Unit,
@@ -1123,12 +1131,18 @@ private fun PeopleMessageBubble(
                     }
 
                     if (!isMine) {
-                        Text(
-                            text = msg.usuario +
-                                if (msg.usuario == AuthModeStore.DEFAULT_USERNAME) " ✅" else "",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = msg.usuario +
+                                    if (msg.usuario == AuthModeStore.DEFAULT_USERNAME) " ✅" else "",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            if (isOnline) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                OnlineIndicator()
+                            }
+                        }
                         Spacer(modifier = Modifier.height(2.dp))
                     }
 

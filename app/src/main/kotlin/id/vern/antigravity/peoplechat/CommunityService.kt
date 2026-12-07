@@ -63,7 +63,9 @@ data class CommunityStory(
 /** Una persona de Astrogravity (para buscar gente por nombre de usuario). */
 data class CommunityPerson(
     val nombre: String,
-    val avatarUrl: String = ""
+    val avatarUrl: String = "",
+    /** Ultima actividad conocida (ISO 8601): ultimo mensaje o publicacion. */
+    val ultimaActividad: String = ""
 )
 
 /** Fecha de una publicacion o historia, en hora local. Hoy: "HH:mm"; antes: "dd/MM HH:mm". */
@@ -457,7 +459,7 @@ object CommunityService {
             // Participantes del chat.
             try {
                 val url = "$SUPABASE_URL/rest/v1/mensajes" +
-                    "?select=usuario,avatar_url" +
+                    "?select=usuario,avatar_url,created_at" +
                     "&correo=eq.$encodedMarker" +
                     "&usuario=ilike.$encodedQuery" +
                     "&limit=$limit"
@@ -471,9 +473,18 @@ object CommunityService {
                             if (nombre.isBlank()) continue
                             val key = nombre.lowercase()
                             val avatar = obj.optString("avatar_url")
+                            val actividad = obj.optString("created_at")
                             val prev = found[key]
-                            if (prev == null || (prev.avatarUrl.isBlank() && avatar.isNotBlank())) {
-                                found[key] = CommunityPerson(nombre, avatar)
+                            if (prev == null) {
+                                found[key] = CommunityPerson(nombre, avatar, actividad)
+                            } else {
+                                val mejorAvatar =
+                                    if (prev.avatarUrl.isBlank()) avatar else prev.avatarUrl
+                                val mejorActividad =
+                                    if (prev.ultimaActividad.isBlank()) actividad
+                                    else if (actividad.isBlank()) prev.ultimaActividad
+                                    else maxOf(prev.ultimaActividad, actividad)
+                                found[key] = CommunityPerson(nombre, mejorAvatar, mejorActividad)
                             }
                         }
                     }
@@ -486,7 +497,7 @@ object CommunityService {
             // Autores de publicaciones.
             try {
                 val url = "$SUPABASE_URL/rest/v1/publicaciones" +
-                    "?select=autor_nombre,autor_avatar" +
+                    "?select=autor_nombre,autor_avatar,creado_en" +
                     "&autor_correo=eq.$encodedMarker" +
                     "&autor_nombre=ilike.$encodedQuery" +
                     "&limit=$limit"
@@ -500,9 +511,18 @@ object CommunityService {
                             if (nombre.isBlank()) continue
                             val key = nombre.lowercase()
                             val avatar = obj.optString("autor_avatar")
+                            val actividad = obj.optString("creado_en")
                             val prev = found[key]
-                            if (prev == null || (prev.avatarUrl.isBlank() && avatar.isNotBlank())) {
-                                found[key] = CommunityPerson(nombre, avatar)
+                            if (prev == null) {
+                                found[key] = CommunityPerson(nombre, avatar, actividad)
+                            } else {
+                                val mejorAvatar =
+                                    if (prev.avatarUrl.isBlank()) avatar else prev.avatarUrl
+                                val mejorActividad =
+                                    if (prev.ultimaActividad.isBlank()) actividad
+                                    else if (actividad.isBlank()) prev.ultimaActividad
+                                    else maxOf(prev.ultimaActividad, actividad)
+                                found[key] = CommunityPerson(nombre, mejorAvatar, mejorActividad)
                             }
                         }
                     }

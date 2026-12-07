@@ -23,6 +23,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +66,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Extension
 import id.vern.antigravity.oauth.AuthMode
 import id.vern.antigravity.oauth.AuthModeStore
+import id.vern.antigravity.oauth.PinStore
 import id.vern.antigravity.oauth.OAuthManager
 import id.vern.antigravity.service.AgyModelsService
 import id.vern.antigravity.service.RuleItem
@@ -133,6 +135,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -3485,6 +3488,14 @@ fun AccountSettingsPage(
     var savedUsername by remember { mutableStateOf(AuthModeStore.getUsername(context)) }
     var usernameInput by remember { mutableStateOf(AuthModeStore.getUsername(context)) }
 
+    // Clave de digitos (PIN) para bloquear la app.
+    var hasPin by remember { mutableStateOf(PinStore.hasPin(context)) }
+    var pinActual by remember { mutableStateOf("") }
+    var pinNuevo by remember { mutableStateOf("") }
+    var pinConfirmar by remember { mutableStateOf("") }
+    var pinMensaje by remember { mutableStateOf<String?>(null) }
+    var pinEsError by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -3578,6 +3589,126 @@ fun AccountSettingsPage(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Guardar")
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Clave de acceso (PIN)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = if (hasPin) {
+                            "La app pide tu clave de 4 a 6 dígitos al abrirla. Aquí la puedes cambiar o quitar."
+                        } else {
+                            "Crea una clave de 4 a 6 dígitos y la app la pedirá al abrirla."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    if (hasPin) {
+                        OutlinedTextField(
+                            value = pinActual,
+                            onValueChange = { pinActual = it.filter { ch -> ch.isDigit() }.take(PinStore.MAX_PIN_LENGTH) },
+                            label = { Text("Clave actual") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    OutlinedTextField(
+                        value = pinNuevo,
+                        onValueChange = { pinNuevo = it.filter { ch -> ch.isDigit() }.take(PinStore.MAX_PIN_LENGTH) },
+                        label = { Text("Nueva clave") },
+                        placeholder = { Text("4 a 6 dígitos") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = pinConfirmar,
+                        onValueChange = { pinConfirmar = it.filter { ch -> ch.isDigit() }.take(PinStore.MAX_PIN_LENGTH) },
+                        label = { Text("Confirmar clave") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (pinMensaje != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = pinMensaje ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (pinEsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            when {
+                                hasPin && !PinStore.verifyPin(context, pinActual) -> {
+                                    pinMensaje = "La clave actual no es correcta."
+                                    pinEsError = true
+                                }
+                                !PinStore.isValidPin(pinNuevo) -> {
+                                    pinMensaje = "La clave debe tener de 4 a 6 dígitos."
+                                    pinEsError = true
+                                }
+                                pinNuevo != pinConfirmar -> {
+                                    pinMensaje = "Las claves no coinciden."
+                                    pinEsError = true
+                                }
+                                else -> {
+                                    PinStore.setPin(context, pinNuevo)
+                                    hasPin = true
+                                    pinActual = ""
+                                    pinNuevo = ""
+                                    pinConfirmar = ""
+                                    pinMensaje = "Clave guardada."
+                                    pinEsError = false
+                                }
+                            }
+                        },
+                        enabled = pinNuevo.isNotBlank() && pinConfirmar.isNotBlank() &&
+                            (!hasPin || pinActual.isNotBlank()),
+                        colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (hasPin) "Cambiar clave" else "Crear clave")
+                    }
+                    if (hasPin) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        TextButton(
+                            onClick = {
+                                if (!PinStore.verifyPin(context, pinActual)) {
+                                    pinMensaje = "Escribe tu clave actual para quitarla."
+                                    pinEsError = true
+                                } else {
+                                    PinStore.clearPin(context)
+                                    hasPin = false
+                                    pinActual = ""
+                                    pinNuevo = ""
+                                    pinConfirmar = ""
+                                    pinMensaje = "Clave quitada."
+                                    pinEsError = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Quitar clave")
+                        }
                     }
                 }
             }
