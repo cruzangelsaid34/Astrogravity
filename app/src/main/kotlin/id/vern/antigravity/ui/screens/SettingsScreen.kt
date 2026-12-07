@@ -377,6 +377,8 @@ fun MainSettingsPage(
     viewModel: AntigravityViewModel,
     onNavigateTo: (SettingsPage) -> Unit
 ) {
+    val context = LocalContext.current
+    val username = AuthModeStore.getUsername(context)
     val scrollState = rememberScrollState()
 
     Column(
@@ -446,7 +448,7 @@ fun MainSettingsPage(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Key,
+                    imageVector = Icons.Default.AccountCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
@@ -457,7 +459,7 @@ fun MainSettingsPage(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Iniciar con la llave",
+                    text = "Nombre de usuario",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -465,7 +467,7 @@ fun MainSettingsPage(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Usa tu llave de Gemini",
+                    text = username,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -3478,15 +3480,10 @@ fun AccountSettingsPage(
 ) {
     val context = LocalContext.current
     val userEmail by viewModel.userEmail.collectAsStateWithLifecycle()
-    val userName by viewModel.userName.collectAsStateWithLifecycle()
-    val userPicture by viewModel.userPicture.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
-    val codeAssistTier by viewModel.codeAssistTier.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
-    val token: String? = remember(userEmail) { OAuthManager.getAccessToken(context) }
-    var authMode by remember { mutableStateOf(AuthModeStore.getMode(context)) }
-    var savedGeminiKey by remember { mutableStateOf(AuthModeStore.getGeminiApiKey(context)) }
-    var geminiKeyInput by remember { mutableStateOf("") }
+    var savedUsername by remember { mutableStateOf(AuthModeStore.getUsername(context)) }
+    var usernameInput by remember { mutableStateOf(AuthModeStore.getUsername(context)) }
 
     Column(
         modifier = Modifier
@@ -3511,160 +3508,30 @@ fun AccountSettingsPage(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .background(if (userEmail != null) AntigravityBlue else MaterialTheme.colorScheme.surfaceVariant),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (!userPicture.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = userPicture,
-                                    contentDescription = userName,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else if (userEmail != null) {
-                                Text(
-                                    text = (userName.takeIf { it.isNotBlank() } ?: "U").take(1).uppercase(),
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp,
-                                    color = Color.White
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.AccountCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(28.dp)
+                            )
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (userEmail != null) userName.ifBlank { stringResource(R.string.account_google_user_fallback) } else stringResource(R.string.account_not_signed_in),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                if (userEmail != null) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    val tierType = codeAssistTier?.tierType ?: SubscriptionTierType.FREE
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = when (tierType) {
-                                            SubscriptionTierType.ULTRA -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
-                                            SubscriptionTierType.PRO -> AntigravityBlue.copy(alpha = 0.15f)
-                                            SubscriptionTierType.ENTERPRISE -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
-                                            else -> MaterialTheme.colorScheme.surfaceVariant
-                                        }
-                                    ) {
-                                        Text(
-                                            text = when (tierType) {
-                                                SubscriptionTierType.ULTRA -> stringResource(R.string.account_tier_ultra)
-                                                SubscriptionTierType.PRO -> stringResource(R.string.account_tier_pro)
-                                                SubscriptionTierType.ENTERPRISE -> stringResource(R.string.account_tier_enterprise)
-                                                else -> stringResource(R.string.account_tier_free)
-                                            },
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                            fontWeight = FontWeight.Bold,
-                                            color = when (tierType) {
-                                                SubscriptionTierType.ULTRA -> MaterialTheme.colorScheme.tertiary
-                                                SubscriptionTierType.PRO -> AntigravityBlue
-                                                SubscriptionTierType.ENTERPRISE -> MaterialTheme.colorScheme.secondary
-                                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                }
-                            }
-                            if (!userEmail.isNullOrBlank()) {
-                                Text(
-                                    text = userEmail ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
                             Text(
-                                text = if (userEmail != null) stringResource(R.string.status_authenticated) else stringResource(R.string.account_not_authenticated),
+                                text = savedUsername,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Nombre de usuario",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (userEmail != null) AntigravityGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        stringResource(R.string.account_details_header),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        stringResource(R.string.account_token_path),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        if (userEmail != null) stringResource(R.string.account_status_active) else stringResource(R.string.account_status_disconnected),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (userEmail != null) AntigravityGreen else MaterialTheme.colorScheme.error
-                    )
-
-                    if (!token.isNullOrBlank()) {
-                        val displayToken = token
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = stringResource(R.string.account_token_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
-                            ) {
-                                Text(
-                                    text = displayToken,
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 11.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                IconButton(
-                                    onClick = {
-                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        cm.setPrimaryClip(ClipData.newPlainText("access_token", displayToken))
-                                        Toast.makeText(context, context.getString(R.string.account_token_copied), Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = stringResource(R.string.chat_copy_code),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                 }
             }
 
@@ -3673,91 +3540,44 @@ fun AccountSettingsPage(
             SettingsCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = stringResource(R.string.auth_mode_title),
+                        text = "Nombre de usuario",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = stringResource(R.string.auth_mode_gemini_key),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = stringResource(R.string.auth_mode_gemini_key_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (authMode == AuthMode.GEMINI_KEY) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = if (savedGeminiKey.isNotBlank()) {
-                                stringResource(
-                                    R.string.auth_mode_key_saved,
-                                    stringResource(R.string.auth_mode_key_masked, savedGeminiKey.takeLast(4))
-                                )
-                            } else {
-                                stringResource(R.string.auth_mode_key_empty)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        OutlinedTextField(
-                            value = geminiKeyInput,
-                            onValueChange = { geminiKeyInput = it },
-                            label = { Text(stringResource(R.string.auth_mode_key_label)) },
-                            placeholder = { Text(stringResource(R.string.auth_mode_key_hint)) },
-                            visualTransformation = PasswordVisualTransformation(),
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Button(
-                                onClick = {
-                                    AuthModeStore.saveGeminiApiKey(context, geminiKeyInput.trim())
-                                    savedGeminiKey = AuthModeStore.getGeminiApiKey(context)
-                                    geminiKeyInput = ""
-                                    viewModel.onGeminiApiKeyChanged(context)
-                                    Toast.makeText(context, context.getString(R.string.auth_mode_key_saved_toast), Toast.LENGTH_SHORT).show()
-                                },
-                                enabled = geminiKeyInput.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.auth_mode_key_save))
-                            }
-
-                            if (savedGeminiKey.isNotBlank()) {
-                                OutlinedButton(
-                                    onClick = {
-                                        AuthModeStore.clearGeminiApiKey(context)
-                                        savedGeminiKey = AuthModeStore.getGeminiApiKey(context)
-                                        viewModel.onGeminiApiKeyChanged(context)
-                                        Toast.makeText(context, context.getString(R.string.auth_mode_key_deleted_toast), Toast.LENGTH_SHORT).show()
-                                    },
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(stringResource(R.string.auth_mode_key_delete))
-                                }
-                            }
-                        }
+                    Text(
+                        text = "Así te verán las demás personas en el chat (máximo 30 caracteres).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = usernameInput,
+                        onValueChange = { if (it.length <= 30) usernameInput = it },
+                        label = { Text("Nombre de usuario") },
+                        placeholder = { Text("AngelSaid") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${usernameInput.length}/30",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            AuthModeStore.saveUsername(context, usernameInput)
+                            savedUsername = AuthModeStore.getUsername(context)
+                            Toast.makeText(context, "Nombre de usuario guardado", Toast.LENGTH_SHORT).show()
+                        },
+                        enabled = usernameInput.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Guardar")
                     }
                 }
             }

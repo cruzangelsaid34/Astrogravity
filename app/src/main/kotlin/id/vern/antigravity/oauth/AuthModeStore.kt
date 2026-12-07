@@ -47,4 +47,20 @@ object AuthModeStore {
     fun isGeminiKeyReady(context: Context): Boolean {
         return isGeminiKeyMode(context) && hasGeminiApiKey(context)
     }
+
+    // Nombre de usuario para el chat entre personas (máximo 30 caracteres).
+    private const val USERNAME_PREFS_NAME = "username_prefs"
+    private const val KEY_USERNAME = "username"
+    const val DEFAULT_USERNAME = "AngelSaid"
+
+    fun getUsername(context: Context): String {
+        val prefs = context.applicationContext.getSharedPreferences(USERNAME_PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_USERNAME, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_USERNAME
+    }
+
+    fun saveUsername(context: Context, name: String) {
+        val clean = name.trim().take(30)
+        val prefs = context.applicationContext.getSharedPreferences(USERNAME_PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_USERNAME, clean).apply()
+    }
 }
