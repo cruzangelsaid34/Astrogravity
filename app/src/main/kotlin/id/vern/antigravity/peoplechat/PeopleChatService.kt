@@ -50,8 +50,6 @@ data class PeopleMessage(
  * - "foto": media_url es la URL publica de la imagen en el bucket "comunidad".
  * - "video": media_url es la URL publica del video.
  * - "audio": media_url es la URL publica del audio (nota de voz).
- * - "sticker": texto es el emoji del sticker (sin media_url).
- * - "gif": media_url es el enlace del GIF (no se sube al bucket).
  * - "ubicacion": texto es https://maps.google.com/?q=<lat>,<lng>.
  * - "exp:<segundos>": solo texto que se borra solo; p. ej. "exp:3600" (1 h),
  *   "exp:86400" (24 h), "exp:604800" (7 dias). Ver [sweepExpired].
@@ -79,9 +77,6 @@ object PeopleChatService {
 
     /** Prefijo de media_tipo para los mensajes de texto que se borran solos. */
     const val EXP_PREFIX = "exp:"
-
-    /** Emojis de opcion de encuesta, en orden (maximo 4 opciones). */
-    val POLL_OPTION_EMOJIS = listOf("1️⃣", "2️⃣", "3️⃣", "4️⃣")
 
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 15_000
@@ -124,14 +119,6 @@ object PeopleChatService {
             out[key] = users
         }
         return out
-    }
-
-    private fun reactionsToJson(reacciones: Map<String, List<String>>): JSONObject {
-        val obj = JSONObject()
-        for ((emoji, users) in reacciones) {
-            obj.put(emoji, JSONArray(users))
-        }
-        return obj
     }
 
     private fun parseMessage(obj: JSONObject): PeopleMessage {
@@ -181,7 +168,7 @@ object PeopleChatService {
      * Envia un mensaje como [usuario] y devuelve el mensaje guardado.
      *
      * Parametros opcionales:
-     * - [mediaUrl] y [mediaTipo]: "foto", "video", "audio", "gif" o "ubicacion".
+     * - [mediaUrl] y [mediaTipo]: "foto", "video", "audio" o "ubicacion".
      * - [respuestaAId], [respuestaAUsuario], [respuestaATexto]: mensaje al que responde.
      * - [verUnaVez]: true si el mensaje (con medio) debe borrarse al verse una vez.
      * - [avatarUrl]: avatar del remitente en el momento del envio.
@@ -279,31 +266,6 @@ object PeopleChatService {
     }
 
     /**
-     * Agrega o quita la reaccion [emoji] de [username] en el mensaje [id].
-     * Si el usuario ya habia reaccionado con ese emoji, se quita (toggle).
-     * Devuelve el mensaje actualizado.
-     */
-    suspend fun toggleReaction(id: Long, emoji: String, username: String): PeopleMessage {
-        val message = fetchMessageById(id)
-            ?: throw java.io.IOException("Mensaje $id no encontrado")
-        val current = message.reacciones.toMutableMap()
-        val users = current[emoji]?.toMutableList() ?: mutableListOf()
-        if (users.contains(username)) {
-            users.remove(username)
-        } else {
-            users.add(username)
-        }
-        if (users.isEmpty()) {
-            current.remove(emoji)
-        } else {
-            current[emoji] = users
-        }
-        return patchMessage(id, JSONObject().apply {
-            put("reacciones", reactionsToJson(current))
-        })
-    }
-
-    /**
      * Marca como vistos los mensajes con los [ids] dados.
      * Pasar solo ids de mensajes de otros usuarios (nunca los propios).
      * Devuelve cuantos se marcaron.
@@ -319,14 +281,6 @@ object PeopleChatService {
             }
         }
         return count
-    }
-
-    /** Edita el texto de un mensaje y marca editado=true. Devuelve el mensaje actualizado. */
-    suspend fun editMessage(id: Long, nuevoTexto: String): PeopleMessage {
-        return patchMessage(id, JSONObject().apply {
-            put("texto", nuevoTexto)
-            put("editado", true)
-        })
     }
 
     /** Borra un mensaje de Astrogravity por id. Devuelve true si se borro. */
@@ -375,7 +329,7 @@ object PeopleChatService {
     /**
      * Sube un archivo al bucket publico "comunidad" y devuelve su URL publica.
      *
-     * [carpeta]: "fotos", "videos", "audios" o "perfil".
+     * [carpeta]: "fotos", "videos" o "audios".
      * La ruta queda: astrogravity/<carpeta>/<usuario>_<timestamp>_<nombreArchivo>
      */
     suspend fun uploadMedia(
@@ -433,52 +387,5 @@ object PeopleChatService {
             }
         }
         return deleted
-    }
-
-    // ---- Encuestas ----
-
-    /**
-     * Formato de encuesta en texto:
-     * "📊 Encuesta\n<pregunta>\n1️⃣ <opcion>\n2️⃣ <opcion>..." (maximo 4 opciones).
-     * Devuelve Triple(pregunta, opciones, esEncuesta).
-     */
-    fun parsePoll(texto: String): Triple<String, List<String>, Boolean> {
-        val lines = texto.lines()
-        if (lines.isEmpty() || lines[0].trim() != "📊 Encuesta") {
-            return Triple("", emptyList(), false)
-        }
-        if (lines.size < 3) return Triple("", emptyList(), false)
-        val pregunta = lines[1].trim()
-        val opciones = mutableListOf<String>()
-        for (i in 2 until lines.size) {
-            if (opciones.size >= POLL_OPTION_EMOJIS.size) break
-            val line = lines[i].trim()
-            val emoji = POLL_OPTION_EMOJIS.getOrNull(opciones.size) ?: break
-            if (!line.startsWith(emoji)) break
-            opciones.add(line.removePrefix(emoji).trim())
-        }
-        if (pregunta.isBlank() || opciones.size < 2) return Triple("", emptyList(), false)
-        return Triple(pregunta, opciones, true)
-    }
-
-    /** Construye el texto de una encuesta a partir de la pregunta y sus opciones (2 a 4). */
-    fun buildPollText(pregunta: String, opciones: List<String>): String {
-        val limpias = opciones.map { it.trim() }.filter { it.isNotBlank() }.take(POLL_OPTION_EMOJIS.size)
-        require(limpias.size >= 2) { "Una encuesta necesita al menos 2 opciones" }
-        val sb = StringBuilder("📊 Encuesta\n").append(pregunta.trim())
-        limpias.forEachIndexed { index, opcion ->
-            sb.append("\n").append(POLL_OPTION_EMOJIS[index]).append(" ").append(opcion)
-        }
-        return sb.toString()
-    }
-
-    /**
-     * Vota en una encuesta: usa toggleReaction con la clave 1️⃣/2️⃣/3️⃣/4️⃣
-     * segun [indiceOpcion] (0 = primera opcion). Devuelve el mensaje actualizado.
-     */
-    suspend fun votePoll(id: Long, indiceOpcion: Int, username: String): PeopleMessage {
-        val emoji = POLL_OPTION_EMOJIS.getOrNull(indiceOpcion)
-            ?: throw IllegalArgumentException("indiceOpcion fuera de rango: $indiceOpcion")
-        return toggleReaction(id, emoji, username)
     }
 }

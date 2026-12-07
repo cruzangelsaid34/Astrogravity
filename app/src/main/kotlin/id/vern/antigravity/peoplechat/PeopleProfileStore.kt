@@ -10,7 +10,6 @@ import android.content.Context
  * - descripcion: descripcion del perfil, maximo 150 caracteres.
  * - fondoChat: nombre del color de fondo del chat (p. ej. "predeterminado").
  * - modoOscuro: true si el chat usa tema oscuro.
- * - usuariosBloqueados: nombres de usuario bloqueados.
  * - mensajesFijados: ids de mensajes fijados (como texto).
  * - borradoAutomaticoSegundos: duracion por defecto de los mensajes que se
  *   borran solos (0 = apagado; 3600 = 1 h, 86400 = 24 h, 604800 = 7 dias).
@@ -23,7 +22,6 @@ object PeopleProfileStore {
     private const val KEY_DESCRIPCION = "descripcion"
     private const val KEY_FONDO_CHAT = "fondo_chat"
     private const val KEY_MODO_OSCURO = "modo_oscuro"
-    private const val KEY_USUARIOS_BLOQUEADOS = "usuarios_bloqueados"
     private const val KEY_MENSAJES_FIJADOS = "mensajes_fijados"
     private const val KEY_BORRADO_AUTOMATICO_SEGUNDOS = "borrado_automatico_segundos"
 
@@ -61,28 +59,6 @@ object PeopleProfileStore {
     fun setModoOscuro(context: Context, oscuro: Boolean) {
         prefs(context).edit().putBoolean(KEY_MODO_OSCURO, oscuro).apply()
     }
-
-    fun getUsuariosBloqueados(context: Context): Set<String> =
-        prefs(context).getStringSet(KEY_USUARIOS_BLOQUEADOS, emptySet())?.toSet() ?: emptySet()
-
-    fun setUsuariosBloqueados(context: Context, usuarios: Set<String>) {
-        prefs(context).edit().putStringSet(KEY_USUARIOS_BLOQUEADOS, usuarios.toSet()).apply()
-    }
-
-    fun bloquearUsuario(context: Context, usuario: String) {
-        val actual = getUsuariosBloqueados(context).toMutableSet()
-        actual.add(usuario)
-        setUsuariosBloqueados(context, actual)
-    }
-
-    fun desbloquearUsuario(context: Context, usuario: String) {
-        val actual = getUsuariosBloqueados(context).toMutableSet()
-        actual.remove(usuario)
-        setUsuariosBloqueados(context, actual)
-    }
-
-    fun isUsuarioBloqueado(context: Context, usuario: String): Boolean =
-        getUsuariosBloqueados(context).contains(usuario)
 
     fun getMensajesFijados(context: Context): Set<String> =
         prefs(context).getStringSet(KEY_MENSAJES_FIJADOS, emptySet())?.toSet() ?: emptySet()

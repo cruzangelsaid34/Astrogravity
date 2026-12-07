@@ -14,14 +14,11 @@ import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +39,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
@@ -50,6 +46,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -82,7 +79,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
@@ -110,15 +106,6 @@ private fun formatChatTime(iso: String): String {
     }
 }
 
-/** Emojis del menu de reacciones (mantener presionado un mensaje). */
-private val REACTION_EMOJIS = listOf("❤️", "😂", "😮", "😢", "😡", "👍", "🙏")
-
-/** Emojis grandes del panel de stickers. */
-private val STICKER_EMOJIS = listOf(
-    "😂", "❤️", "🔥", "👍", "🎉", "😮", "😢", "🙏",
-    "😍", "🥳", "😎", "🤣", "😭", "👏", "💯", "🌹"
-)
-
 private fun expiryLabel(segundos: Long?): String = when (segundos) {
     PeopleChatService.EXP_1_HORA_SEGUNDOS -> "1 h"
     PeopleChatService.EXP_24_HORAS_SEGUNDOS -> "24 h"
@@ -137,16 +124,34 @@ private fun queryFileName(context: Context, uri: Uri): String? {
     }
 }
 
+/** Enlace para descargar la app, que se comparte al invitar amigos al chat. */
+private const val INVITAR_ENLACE = "https://github.com/cruzangelsaid34/Astrogravity/releases"
+
+/** Abre el compartir de Android con la invitacion al chat de Astrogravity. */
+private fun compartirInvitacion(context: Context) {
+    val texto = "Únete al chat de Astrogravity\n$INVITAR_ENLACE"
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, texto)
+    }
+    try {
+        context.startActivity(Intent.createChooser(intent, "Invitar amigos"))
+    } catch (e: Exception) {
+    }
+}
+
 /**
  * Chat principal de la app: chat entre personas estilo WhatsApp, por internet.
  * No usa el CLI ni el agente de Antigravity. La identidad es el nombre de
  * usuario guardado (maximo 30 caracteres); AngelSaid lleva palomita ✅.
  *
- * Oleada 2: fotos, videos, notas de voz, reacciones, palomitas de leido,
- * editar/borrar, responder, reenviar, buscar, mensajes que se borran solos,
- * fijar, stickers, GIFs por enlace, ubicacion y encuestas.
+ * Oleada 2: fotos, videos, notas de voz, palomitas de leido,
+ * borrar, responder, buscar, mensajes que se borran solos,
+ * fijar y ubicacion.
+ * Oleada 3: invitar amigos al chat; se quitaron stickers, GIFs,
+ * encuestas, bloqueo, reenvio, edicion de mensajes y reacciones.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeopleChatScreen(
     viewModel: AntigravityViewModel,
@@ -170,7 +175,6 @@ fun PeopleChatScreen(
     var sendError by remember { mutableStateOf<String?>(null) }
     var uploadBusy by remember { mutableStateOf(false) }
 
-    var blockedUsers by remember { mutableStateOf(PeopleProfileStore.getUsuariosBloqueados(context)) }
     var pinnedIds by remember { mutableStateOf(PeopleProfileStore.getMensajesFijados(context)) }
 
     // Busqueda
@@ -188,15 +192,7 @@ fun PeopleChatScreen(
 
     // Menus y dialogos
     var showAttachMenu by remember { mutableStateOf(false) }
-    var showStickerPanel by remember { mutableStateOf(false) }
-    var showGifDialog by remember { mutableStateOf(false) }
-    var gifUrlInput by remember { mutableStateOf("") }
-    var showPollDialog by remember { mutableStateOf(false) }
-    var pollQuestion by remember { mutableStateOf("") }
-    var pollOptions by remember { mutableStateOf(listOf("", "", "", "")) }
     var menuTarget by remember { mutableStateOf<PeopleMessage?>(null) }
-    var editTarget by remember { mutableStateOf<PeopleMessage?>(null) }
-    var editText by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<PeopleMessage?>(null) }
 
     // Notas de voz
@@ -248,7 +244,6 @@ fun PeopleChatScreen(
         searching = true
         try {
             searchResults = PeopleChatService.searchMessages(query)
-                .filter { it.usuario !in blockedUsers }
         } catch (e: Exception) {
             searchResults = emptyList()
         } finally {
@@ -266,8 +261,8 @@ fun PeopleChatScreen(
     }
 
     /**
-     * Envia un mensaje (texto y/o medio) aplicando la respuesta, la caducidad
-     * y el avatar guardado. Despues limpia la respuesta y la caducidad.
+     * Envia un mensaje (texto y/o medio) aplicando la respuesta y la caducidad.
+     * Despues limpia la respuesta y la caducidad.
      */
     fun enviarMensaje(
         texto: String,
@@ -291,7 +286,6 @@ fun PeopleChatScreen(
                     respuestaAUsuario = reply?.usuario?.takeIf { it.isNotBlank() },
                     respuestaATexto = reply?.texto?.takeIf { it.isNotBlank() },
                     verUnaVez = verUnaVez,
-                    avatarUrl = PeopleProfileStore.getAvatarUrl(context).takeIf { it.isNotBlank() },
                     expiraEnSegundos = expiry
                 )
                 replyTo = null
@@ -311,16 +305,6 @@ fun PeopleChatScreen(
         if (text.isEmpty() || sending) return
         input = ""
         enviarMensaje(text)
-    }
-
-    /** Reenvia un mensaje como uno nuevo (mismo texto y/o mismo medio). */
-    fun reenviar(msg: PeopleMessage) {
-        when (msg.mediaTipo) {
-            "foto", "video", "audio", "gif", "ubicacion" ->
-                enviarMensaje(msg.texto, mediaUrl = msg.mediaUrl, mediaTipo = msg.mediaTipo)
-            "sticker" -> enviarMensaje(msg.texto, mediaTipo = "sticker")
-            else -> enviarMensaje(msg.texto)
-        }
     }
 
     /** Sube un archivo elegido de la galeria y lo envia como foto o video. */
@@ -514,17 +498,6 @@ fun PeopleChatScreen(
         }
     }
 
-    fun toggleReaction(msg: PeopleMessage, emoji: String) {
-        scope.launch {
-            try {
-                val updated = PeopleChatService.toggleReaction(msg.id, emoji, myUsername)
-                messages = messages.map { if (it.id == msg.id) updated else it }
-            } catch (e: Exception) {
-                sendError = "No se pudo poner la reacción."
-            }
-        }
-    }
-
     fun togglePin(msg: PeopleMessage) {
         if (PeopleProfileStore.isMensajeFijado(context, msg.id)) {
             PeopleProfileStore.desfijarMensaje(context, msg.id)
@@ -532,15 +505,6 @@ fun PeopleChatScreen(
             PeopleProfileStore.fijarMensaje(context, msg.id)
         }
         pinnedIds = PeopleProfileStore.getMensajesFijados(context)
-    }
-
-    fun toggleBlock(usuario: String) {
-        if (PeopleProfileStore.isUsuarioBloqueado(context, usuario)) {
-            PeopleProfileStore.desbloquearUsuario(context, usuario)
-        } else {
-            PeopleProfileStore.bloquearUsuario(context, usuario)
-        }
-        blockedUsers = PeopleProfileStore.getUsuariosBloqueados(context)
     }
 
     // Actualiza el chat cada 4 segundos para que los mensajes lleguen casi en tiempo real.
@@ -590,7 +554,7 @@ fun PeopleChatScreen(
         }
     }
 
-    val visibleMessages = messages.filter { it.usuario !in blockedUsers }
+    val visibleMessages = messages
     val pinnedMessages = messages.filter { pinnedIds.contains(it.id.toString()) }
     val listState = rememberLazyListState()
     LaunchedEffect(visibleMessages.size) {
@@ -609,6 +573,12 @@ fun PeopleChatScreen(
             TopAppBar(
                 title = { Text("Chat") },
                 actions = {
+                    IconButton(onClick = { compartirInvitacion(context) }) {
+                        Icon(
+                            imageVector = Icons.Filled.Share,
+                            contentDescription = "Invitar amigos"
+                        )
+                    }
                     IconButton(onClick = {
                         searchActive = !searchActive
                         if (!searchActive) {
@@ -808,21 +778,9 @@ fun PeopleChatScreen(
                             PeopleMessageBubble(
                                 msg = msg,
                                 isMine = msg.usuario == myUsername,
-                                myUsername = myUsername,
                                 playingAudioId = playingAudioId,
                                 onLongPress = { menuTarget = it },
-                                onToggleReaction = { target, emoji -> toggleReaction(target, emoji) },
                                 onToggleAudio = { toggleAudio(it) },
-                                onVotePoll = { target, index ->
-                                    scope.launch {
-                                        try {
-                                            val updated = PeopleChatService.votePoll(target.id, index, myUsername)
-                                            messages = messages.map { if (it.id == target.id) updated else it }
-                                        } catch (e: Exception) {
-                                            sendError = "No se pudo votar."
-                                        }
-                                    }
-                                },
                                 onOpenLocation = { link ->
                                     try {
                                         context.startActivity(
@@ -959,32 +917,6 @@ fun PeopleChatScreen(
                     }
                 }
 
-                // Panel de stickers.
-                if (showStickerPanel) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        FlowRow(
-                            modifier = Modifier.padding(8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            STICKER_EMOJIS.forEach { emoji ->
-                                TextButton(onClick = {
-                                    enviarMensaje(emoji, mediaTipo = "sticker")
-                                    showStickerPanel = false
-                                }) {
-                                    Text(text = emoji, fontSize = 28.sp)
-                                }
-                            }
-                        }
-                    }
-                }
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1017,24 +949,10 @@ fun PeopleChatScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("🖼️ GIF por enlace") },
-                                onClick = {
-                                    showAttachMenu = false
-                                    showGifDialog = true
-                                }
-                            )
-                            DropdownMenuItem(
                                 text = { Text("📍 Ubicación") },
                                 onClick = {
                                     showAttachMenu = false
                                     onLocationClick()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("📊 Encuesta") },
-                                onClick = {
-                                    showAttachMenu = false
-                                    showPollDialog = true
                                 }
                             )
                             HorizontalDivider()
@@ -1082,12 +1000,6 @@ fun PeopleChatScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { showStickerPanel = !showStickerPanel }) {
-                        Icon(
-                            imageVector = Icons.Filled.EmojiEmotions,
-                            contentDescription = "Stickers"
-                        )
-                    }
                     OutlinedTextField(
                         value = input,
                         onValueChange = { input = it },
@@ -1120,32 +1032,16 @@ fun PeopleChatScreen(
         }
     }
 
-    // Menu de mantener presionado: reacciones + acciones.
+    // Menu de mantener presionado: acciones sobre el mensaje.
     val target = menuTarget
     if (target != null) {
         val isMineTarget = target.usuario == myUsername
         val isPinned = pinnedIds.contains(target.id.toString())
-        val isBlocked = blockedUsers.contains(target.usuario)
-        val canEdit = isMineTarget && (target.mediaTipo.isBlank() || target.mediaTipo.startsWith(PeopleChatService.EXP_PREFIX))
         AlertDialog(
             onDismissRequest = { menuTarget = null },
             title = { Text(if (isMineTarget) "Tu mensaje" else "Mensaje de ${target.usuario}") },
             text = {
                 Column {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        REACTION_EMOJIS.forEach { emoji ->
-                            TextButton(onClick = {
-                                toggleReaction(target, emoji)
-                                menuTarget = null
-                            }) {
-                                Text(text = emoji, fontSize = 24.sp)
-                            }
-                        }
-                    }
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     TextButton(
                         onClick = {
                             replyTo = target
@@ -1154,27 +1050,6 @@ fun PeopleChatScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("↩️ Responder", modifier = Modifier.fillMaxWidth())
-                    }
-                    TextButton(
-                        onClick = {
-                            reenviar(target)
-                            menuTarget = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("↪️ Reenviar", modifier = Modifier.fillMaxWidth())
-                    }
-                    if (canEdit) {
-                        TextButton(
-                            onClick = {
-                                editTarget = target
-                                editText = target.texto
-                                menuTarget = null
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("✏️ Editar", modifier = Modifier.fillMaxWidth())
-                        }
                     }
                     if (isMineTarget) {
                         TextButton(
@@ -1199,68 +1074,11 @@ fun PeopleChatScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    if (!isMineTarget) {
-                        TextButton(
-                            onClick = {
-                                toggleBlock(target.usuario)
-                                menuTarget = null
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                if (isBlocked) "🔓 Desbloquear a ${target.usuario}" else "🚫 Bloquear a ${target.usuario}",
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { menuTarget = null }) {
                     Text("Cerrar")
-                }
-            }
-        )
-    }
-
-    // Dialogo de editar mensaje.
-    val editing = editTarget
-    if (editing != null) {
-        AlertDialog(
-            onDismissRequest = { editTarget = null },
-            title = { Text("Editar mensaje") },
-            text = {
-                OutlinedTextField(
-                    value = editText,
-                    onValueChange = { editText = it },
-                    label = { Text("Mensaje") },
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val newText = editText.trim()
-                        if (newText.isNotEmpty()) {
-                            scope.launch {
-                                try {
-                                    PeopleChatService.editMessage(editing.id, newText)
-                                    refetch()
-                                } catch (e: Exception) {
-                                    sendError = "No se pudo editar el mensaje."
-                                }
-                            }
-                        }
-                        editTarget = null
-                    }
-                ) {
-                    Text("Guardar")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { editTarget = null }) {
-                    Text("Cancelar")
                 }
             }
         )
@@ -1302,96 +1120,6 @@ fun PeopleChatScreen(
         )
     }
 
-    // Dialogo de GIF por enlace.
-    if (showGifDialog) {
-        AlertDialog(
-            onDismissRequest = { showGifDialog = false },
-            title = { Text("GIF por enlace") },
-            text = {
-                OutlinedTextField(
-                    value = gifUrlInput,
-                    onValueChange = { gifUrlInput = it },
-                    label = { Text("URL del GIF") },
-                    placeholder = { Text("https://… .gif") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val url = gifUrlInput.trim()
-                        if (url.isNotBlank()) {
-                            enviarMensaje("GIF", mediaUrl = url, mediaTipo = "gif")
-                            gifUrlInput = ""
-                        }
-                        showGifDialog = false
-                    },
-                    enabled = gifUrlInput.trim().isNotBlank()
-                ) {
-                    Text("Enviar")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showGifDialog = false }) {
-                    Text("Cancelar")
-                }
-            }
-        )
-    }
-
-    // Dialogo de encuesta.
-    if (showPollDialog) {
-        AlertDialog(
-            onDismissRequest = { showPollDialog = false },
-            title = { Text("Crear encuesta") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = pollQuestion,
-                        onValueChange = { pollQuestion = it },
-                        label = { Text("Pregunta") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    pollOptions.forEachIndexed { index, option ->
-                        OutlinedTextField(
-                            value = option,
-                            onValueChange = { newValue ->
-                                pollOptions = pollOptions.toMutableList().also { it[index] = newValue }
-                            },
-                            label = { Text("Opción ${index + 1}${if (index < 2) "" else " (opcional)"}") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val options = pollOptions.map { it.trim() }.filter { it.isNotBlank() }
-                        if (pollQuestion.trim().isNotBlank() && options.size >= 2) {
-                            enviarMensaje(PeopleChatService.buildPollText(pollQuestion.trim(), options))
-                            pollQuestion = ""
-                            pollOptions = listOf("", "", "", "")
-                        }
-                        showPollDialog = false
-                    },
-                    enabled = pollQuestion.trim().isNotBlank() &&
-                        pollOptions.count { it.trim().isNotBlank() } >= 2
-                ) {
-                    Text("Crear")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPollDialog = false }) {
-                    Text("Cancelar")
-                }
-            }
-        )
-    }
-
     if (showSettingsBottomSheet) {
         SettingsBottomSheet(
             viewModel = viewModel,
@@ -1402,26 +1130,22 @@ fun PeopleChatScreen(
 }
 
 /**
- * Una burbuja del chat: texto, foto, video, audio, sticker, GIF, ubicacion
- * o encuesta, con cita de respuesta, reacciones, palomitas de leido y
- * "Editado". Mantener presionado abre el menu de acciones.
+ * Una burbuja del chat: texto, foto, video, audio o ubicacion, con cita de
+ * respuesta y palomitas de leido. Mantener presionado abre el
+ * menu de acciones.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PeopleMessageBubble(
     msg: PeopleMessage,
     isMine: Boolean,
-    myUsername: String,
     playingAudioId: Long?,
     onLongPress: (PeopleMessage) -> Unit,
-    onToggleReaction: (PeopleMessage, String) -> Unit,
     onToggleAudio: (PeopleMessage) -> Unit,
-    onVotePoll: (PeopleMessage, Int) -> Unit,
     onOpenLocation: (String) -> Unit,
     onOpenVideo: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val (pollQuestion, pollOptions, isPoll) = PeopleChatService.parsePoll(msg.texto)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
@@ -1480,61 +1204,17 @@ private fun PeopleMessageBubble(
                     }
 
                     when {
-                        isPoll -> {
-                            Text(
-                                text = "📊 $pollQuestion",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            pollOptions.forEachIndexed { index, option ->
-                                val emoji = PeopleChatService.POLL_OPTION_EMOJIS[index]
-                                val voters = msg.reacciones[emoji] ?: emptyList()
-                                val votedByMe = voters.contains(myUsername)
-                                if (votedByMe) {
-                                    Button(
-                                        onClick = { onVotePoll(msg, index) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "$emoji $option (${voters.size})",
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                } else {
-                                    OutlinedButton(
-                                        onClick = { onVotePoll(msg, index) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "$emoji $option (${voters.size})",
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        msg.mediaTipo == "sticker" -> {
-                            Text(
-                                text = msg.texto,
-                                fontSize = 48.sp
-                            )
-                        }
-                        msg.mediaTipo == "foto" || msg.mediaTipo == "gif" -> {
+                        msg.mediaTipo == "foto" -> {
                             AsyncImage(
                                 model = msg.mediaUrl,
-                                contentDescription = if (msg.mediaTipo == "gif") "GIF" else "Foto",
+                                contentDescription = "Foto",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(200.dp)
                                     .clip(RoundedCornerShape(12.dp))
                             )
-                            if (msg.texto.isNotBlank() && msg.texto != "GIF" && msg.texto != "📷 Foto") {
+                            if (msg.texto.isNotBlank() && msg.texto != "📷 Foto") {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = msg.texto,
@@ -1621,13 +1301,6 @@ private fun PeopleMessageBubble(
                         modifier = Modifier.align(Alignment.End),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (msg.editado) {
-                            Text(
-                                text = "Editado ",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         Text(
                             text = formatChatTime(msg.createdAt),
                             style = MaterialTheme.typography.labelSmall,
@@ -1642,29 +1315,6 @@ private fun PeopleMessageBubble(
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Chips de reacciones con conteo; tocar pone/quita tu reacción.
-            if (msg.reacciones.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    msg.reacciones.forEach { (emoji, users) ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.clickable { onToggleReaction(msg, emoji) }
-                        ) {
-                            Text(
-                                text = "$emoji ${users.size}",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
