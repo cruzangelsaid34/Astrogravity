@@ -26,8 +26,26 @@ object CliSettingsService {
         "gemini-2.5-pro"
     )
 
-    fun isRetiredGeminiModel(cliId: String?): Boolean =
-        cliId != null && RETIRED_GEMINI_MODELS.contains(cliId.trim())
+    // El CLI guarda el modelo a veces con prefijo "models/" o con sufijo de
+    // esfuerzo ("-high", "-low", "-medium", "-xhigh", "-extra-low"), por
+    // ejemplo "gemini-2.5-flash-high". Quitarlos antes de comparar.
+    private val EFFORT_SUFFIXES = listOf("-xhigh", "-extra-low", "-high", "-medium", "-low")
+
+    fun isRetiredGeminiModel(cliId: String?): Boolean {
+        if (cliId == null) return false
+        var normalized = cliId.trim().removePrefix("models/")
+        for (suffix in EFFORT_SUFFIXES) {
+            if (normalized.endsWith(suffix)) {
+                normalized = normalized.removeSuffix(suffix)
+                break
+            }
+        }
+        if (RETIRED_GEMINI_MODELS.contains(normalized)) return true
+        // Cualquier variante de las generaciones retiradas (por ejemplo
+        // "gemini-2.5-pro-preview-06-05") también está retirada.
+        val version = normalized.removePrefix("gemini-")
+        return version.startsWith("1.5") || version.startsWith("2.0") || version.startsWith("2.5")
+    }
 
     private fun syncPrefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(SYNC_PREFS_NAME, Context.MODE_PRIVATE)
