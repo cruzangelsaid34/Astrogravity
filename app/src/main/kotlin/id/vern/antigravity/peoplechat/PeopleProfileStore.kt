@@ -19,10 +19,13 @@ object PeopleProfileStore {
     private const val PREFS_NAME = "people_profile_prefs"
 
     private const val KEY_AVATAR_URL = "avatar_url"
+    private const val KEY_FOTO_PORTADA = "foto_portada"
     private const val KEY_DESCRIPCION = "descripcion"
     private const val KEY_FONDO_CHAT = "fondo_chat"
     private const val KEY_MODO_OSCURO = "modo_oscuro"
     private const val KEY_MENSAJES_FIJADOS = "mensajes_fijados"
+    private const val KEY_PUBLICACIONES_FAVORITAS = "publicaciones_favoritas"
+    private const val KEY_PUBLICACIONES_MEGUSTA = "publicaciones_megusta"
     private const val KEY_BORRADO_AUTOMATICO_SEGUNDOS = "borrado_automatico_segundos"
 
     const val MAX_DESCRIPCION = 150
@@ -37,6 +40,13 @@ object PeopleProfileStore {
 
     fun setAvatarUrl(context: Context, url: String) {
         prefs(context).edit().putString(KEY_AVATAR_URL, url.trim()).apply()
+    }
+
+    fun getFotoPortada(context: Context): String =
+        prefs(context).getString(KEY_FOTO_PORTADA, "") ?: ""
+
+    fun setFotoPortada(context: Context, url: String) {
+        prefs(context).edit().putString(KEY_FOTO_PORTADA, url.trim()).apply()
     }
 
     fun getDescripcion(context: Context): String =
@@ -87,5 +97,65 @@ object PeopleProfileStore {
 
     fun setBorradoAutomaticoSegundos(context: Context, segundos: Long) {
         prefs(context).edit().putLong(KEY_BORRADO_AUTOMATICO_SEGUNDOS, segundos.coerceAtLeast(0L)).apply()
+    }
+
+    /**
+     * Publicaciones guardadas como favoritas (solo en este telefono).
+     * No hay tabla en Supabase para favoritos, asi que se guardan
+     * localmente por id de publicacion.
+     */
+    fun getFavoritas(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_PUBLICACIONES_FAVORITAS, emptySet())?.toSet() ?: emptySet()
+
+    fun setFavoritas(context: Context, ids: Set<String>) {
+        prefs(context).edit().putStringSet(KEY_PUBLICACIONES_FAVORITAS, ids.toSet()).apply()
+    }
+
+    fun isFavorita(context: Context, id: String): Boolean =
+        getFavoritas(context).contains(id)
+
+    /** Cambia el estado de favorita y devuelve el estado nuevo. */
+    fun toggleFavorita(context: Context, id: String): Boolean {
+        val actual = getFavoritas(context).toMutableSet()
+        val nuevo = if (actual.contains(id)) {
+            actual.remove(id)
+            false
+        } else {
+            actual.add(id)
+            true
+        }
+        setFavoritas(context, actual)
+        return nuevo
+    }
+
+    /**
+     * "Me gusta" en publicaciones (solo en este telefono).
+     * La tabla "likes" de Supabase no permite insertar con la anon
+     * key (RLS) y no hay otra tabla para likes, asi que el corazon
+     * solo marca que a ti te gusta, en este telefono. No es un
+     * contador compartido.
+     */
+    fun getMeGusta(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_PUBLICACIONES_MEGUSTA, emptySet())?.toSet() ?: emptySet()
+
+    fun setMeGusta(context: Context, ids: Set<String>) {
+        prefs(context).edit().putStringSet(KEY_PUBLICACIONES_MEGUSTA, ids.toSet()).apply()
+    }
+
+    fun isMeGusta(context: Context, id: String): Boolean =
+        getMeGusta(context).contains(id)
+
+    /** Cambia el "me gusta" y devuelve el estado nuevo. */
+    fun toggleMeGusta(context: Context, id: String): Boolean {
+        val actual = getMeGusta(context).toMutableSet()
+        val nuevo = if (actual.contains(id)) {
+            actual.remove(id)
+            false
+        } else {
+            actual.add(id)
+            true
+        }
+        setMeGusta(context, actual)
+        return nuevo
     }
 }

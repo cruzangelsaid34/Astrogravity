@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -107,6 +108,7 @@ enum class ActiveToolView {
     CHAT,
     PUBLICAR,
     HISTORIAS,
+    PERFIL,
     FILES,
     EDITOR,
     TERMINAL,
@@ -117,7 +119,8 @@ enum class ActiveToolView {
 enum class CommunityView {
     CHAT,
     PUBLICAR,
-    HISTORIAS
+    HISTORIAS,
+    PERFIL
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -280,6 +283,16 @@ fun WorkspaceScreen(
                             )
 
                             WorkspaceRailItem(
+                                selected = communityView == CommunityView.PERFIL,
+                                icon = Icons.Filled.Person,
+                                label = stringResource(R.string.nav_item_perfil),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { communityView = CommunityView.PERFIL }
+                            )
+
+                            WorkspaceRailItem(
                                 selected = !isSettingsSheetOpen && isRightPanelOpen && rightPanelTab == 0,
                                 icon = Icons.AutoMirrored.Filled.Article,
                                 label = stringResource(R.string.agent_tab_overview),
@@ -406,6 +419,9 @@ fun WorkspaceScreen(
                         CommunityView.HISTORIAS -> {
                             StoriesScreen(modifier = Modifier.fillMaxSize())
                         }
+                        CommunityView.PERFIL -> {
+                            ProfileScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
                 }
 
@@ -480,6 +496,10 @@ fun WorkspaceScreen(
 
                     ActiveToolView.HISTORIAS -> {
                         StoriesScreen(modifier = Modifier.fillMaxSize())
+                    }
+
+                    ActiveToolView.PERFIL -> {
+                        ProfileScreen(modifier = Modifier.fillMaxSize())
                     }
 
                     ActiveToolView.FILES -> {
@@ -765,7 +785,7 @@ fun WorkspaceScreen(
                     }
                 }
             }
-                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS) {
+                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.CHAT,
@@ -803,6 +823,17 @@ fun WorkspaceScreen(
                                 )
                             },
                             label = { Text(stringResource(R.string.nav_item_historias)) }
+                        )
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.PERFIL,
+                            onClick = { activeView = ActiveToolView.PERFIL },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Person,
+                                    contentDescription = stringResource(R.string.nav_item_perfil)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_perfil)) }
                         )
                     }
                 }
