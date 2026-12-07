@@ -467,7 +467,7 @@ fun MainSettingsPage(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = username,
+                    text = if (username == AuthModeStore.DEFAULT_USERNAME) "$username ✅" else username,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -3521,7 +3521,7 @@ fun AccountSettingsPage(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = savedUsername,
+                                text = if (savedUsername == AuthModeStore.DEFAULT_USERNAME) "$savedUsername ✅" else savedUsername,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
