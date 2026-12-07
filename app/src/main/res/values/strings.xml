@@ -16,7 +16,7 @@
     <string name="splash_logs_export_failed">Failed to export logs: %1$s</string>
     <string name="splash_terminal_title">Live Execution Logs</string>
     <string name="splash_status_requesting_permission">Requesting system permissions...</string>
-    <string name="splash_status_initializing">Initializing Astrogravity...</string>
+    <string name="splash_status_initializing">Iniciando Astrogravity...</string>
     <string name="splash_error_bootstrap_extract">Failed to extract Linux bootstrap &amp; engine.</string>
     <string name="splash_error_log_title">Astrogravity Error Log</string>
     <string name="splash_logs_copied_toast">Error log copied to clipboard!</string>
