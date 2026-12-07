@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
@@ -39,7 +38,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -57,7 +55,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -147,7 +144,7 @@ private fun compartirInvitacion(context: Context) {
  *
  * Oleada 2: fotos, videos, notas de voz, palomitas de leido,
  * borrar, responder, buscar, mensajes que se borran solos,
- * fijar y ubicacion.
+ * fijar.
  * Oleada 3: invitar amigos al chat; se quitaron stickers, GIFs,
  * encuestas, bloqueo, reenvio, edicion de mensajes y reacciones.
  */
@@ -447,57 +444,6 @@ fun PeopleChatScreen(
         }
     }
 
-    /** Toma la ultima ubicacion conocida y la envia como enlace de Google Maps. */
-    fun sendLocation() {
-        scope.launch {
-            try {
-                val locationManager =
-                    context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                val location = try {
-                    locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-                        ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-                } catch (e: SecurityException) {
-                    null
-                }
-                if (location == null) {
-                    sendError = "No se pudo obtener tu ubicación. Activa el GPS e inténtalo de nuevo."
-                    return@launch
-                }
-                val link = "https://maps.google.com/?q=${location.latitude},${location.longitude}"
-                enviarMensaje(link, mediaTipo = "ubicacion")
-            } catch (e: Exception) {
-                sendError = "No se pudo obtener tu ubicación."
-            }
-        }
-    }
-
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants ->
-        if (grants.values.any { it }) {
-            sendLocation()
-        } else {
-            sendError = "Se necesita el permiso de ubicación para compartirla."
-        }
-    }
-
-    fun onLocationClick() {
-        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        if (fine || coarse) {
-            sendLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
-    }
-
     fun togglePin(msg: PeopleMessage) {
         if (PeopleProfileStore.isMensajeFijado(context, msg.id)) {
             PeopleProfileStore.desfijarMensaje(context, msg.id)
@@ -781,15 +727,6 @@ fun PeopleChatScreen(
                                 playingAudioId = playingAudioId,
                                 onLongPress = { menuTarget = it },
                                 onToggleAudio = { toggleAudio(it) },
-                                onOpenLocation = { link ->
-                                    try {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(link))
-                                        )
-                                    } catch (e: Exception) {
-                                        sendError = "No se pudo abrir Maps."
-                                    }
-                                },
                                 onOpenVideo = { url ->
                                     try {
                                         context.startActivity(
@@ -946,13 +883,6 @@ fun PeopleChatScreen(
                                 onClick = {
                                     showAttachMenu = false
                                     videoPicker.launch("video/*")
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("📍 Ubicación") },
-                                onClick = {
-                                    showAttachMenu = false
-                                    onLocationClick()
                                 }
                             )
                             HorizontalDivider()
@@ -1130,7 +1060,7 @@ fun PeopleChatScreen(
 }
 
 /**
- * Una burbuja del chat: texto, foto, video, audio o ubicacion, con cita de
+ * Una burbuja del chat: texto, foto, video o audio, con cita de
  * respuesta y palomitas de leido. Mantener presionado abre el
  * menu de acciones.
  */
@@ -1142,7 +1072,6 @@ private fun PeopleMessageBubble(
     playingAudioId: Long?,
     onLongPress: (PeopleMessage) -> Unit,
     onToggleAudio: (PeopleMessage) -> Unit,
-    onOpenLocation: (String) -> Unit,
     onOpenVideo: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1262,24 +1191,6 @@ private fun PeopleMessageBubble(
                                     text = "🎤 Nota de voz",
                                     style = MaterialTheme.typography.bodyMedium
                                 )
-                            }
-                        }
-                        msg.mediaTipo == "ubicacion" -> {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Filled.LocationOn,
-                                    contentDescription = "Ubicación"
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Ubicación",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            OutlinedButton(onClick = { onOpenLocation(msg.texto) }) {
-                                Text("Ver ubicación")
                             }
                         }
                         else -> {

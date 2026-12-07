@@ -50,7 +50,6 @@ data class PeopleMessage(
  * - "foto": media_url es la URL publica de la imagen en el bucket "comunidad".
  * - "video": media_url es la URL publica del video.
  * - "audio": media_url es la URL publica del audio (nota de voz).
- * - "ubicacion": texto es https://maps.google.com/?q=<lat>,<lng>.
  * - "exp:<segundos>": solo texto que se borra solo; p. ej. "exp:3600" (1 h),
  *   "exp:86400" (24 h), "exp:604800" (7 dias). Ver [sweepExpired].
  *   Si el mensaje lleva medio y debe verse una sola vez, se usa
@@ -168,7 +167,7 @@ object PeopleChatService {
      * Envia un mensaje como [usuario] y devuelve el mensaje guardado.
      *
      * Parametros opcionales:
-     * - [mediaUrl] y [mediaTipo]: "foto", "video", "audio" o "ubicacion".
+     * - [mediaUrl] y [mediaTipo]: "foto", "video" o "audio".
      * - [respuestaAId], [respuestaAUsuario], [respuestaATexto]: mensaje al que responde.
      * - [verUnaVez]: true si el mensaje (con medio) debe borrarse al verse una vez.
      * - [avatarUrl]: avatar del remitente en el momento del envio.
