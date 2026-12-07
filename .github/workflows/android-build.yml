@@ -48,6 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk \
-            --title "Antigravity build ${{ github.run_number }}" \
+            --title "Astrogravity build ${{ github.run_number }}" \
             --notes "APK de depuración compilado desde el código fuente." \
             --latest
