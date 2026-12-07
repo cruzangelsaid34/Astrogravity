@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -376,10 +377,6 @@ fun MainSettingsPage(
     viewModel: AntigravityViewModel,
     onNavigateTo: (SettingsPage) -> Unit
 ) {
-    val context = LocalContext.current
-    val userEmail by viewModel.userEmail.collectAsStateWithLifecycle()
-    val userName by viewModel.userName.collectAsStateWithLifecycle()
-    val userPicture by viewModel.userPicture.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
 
     Column(
@@ -437,51 +434,30 @@ fun MainSettingsPage(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
                 .clickable {
-                    if (userEmail != null) {
-                        onNavigateTo(SettingsPage.ACCOUNT)
-                    } else {
-                        viewModel.startGoogleSignIn(context)
-                    }
+                    onNavigateTo(SettingsPage.ACCOUNT)
                 }
                 .padding(horizontal = 4.dp, vertical = 8.dp)
         ) {
-
             Box(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (userEmail != null) AntigravityBlue.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                if (!userPicture.isNullOrBlank()) {
-                    AsyncImage(
-                        model = userPicture,
-                        contentDescription = userName,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else if (userEmail != null) {
-                    Text(
-                        text = (userName.takeIf { it.isNotBlank() } ?: "U").take(1).uppercase(),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = AntigravityBlue
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Key,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (userEmail != null) userName.ifBlank { stringResource(R.string.account_google_user_fallback) } else stringResource(R.string.account_sign_in_title),
+                    text = "Iniciar con la llave",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -489,7 +465,7 @@ fun MainSettingsPage(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (userEmail != null) stringResource(R.string.status_authenticated) else stringResource(R.string.account_tap_to_sign_in),
+                    text = "Usa tu llave de Gemini",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -499,7 +475,7 @@ fun MainSettingsPage(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = if (userEmail != null) stringResource(R.string.account_title) else stringResource(R.string.account_btn_sign_in),
+                contentDescription = stringResource(R.string.account_title),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp)
             )
@@ -1725,75 +1701,6 @@ fun ModelsAndUsageSettingsPage(
         }
     }
 
-    if (userEmail == null) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 6.dp)
-        ) {
-            SubSheetHeader(
-                title = stringResource(R.string.settings_models_usage_title),
-                subtitle = stringResource(R.string.settings_models_usage_subtitle_account),
-                onBack = onBack
-            )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                SettingsCard {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(36.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.settings_sign_in_required_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.settings_sign_in_required_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-                        Button(
-                            onClick = { viewModel.startGoogleSignIn(context) },
-                            colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.account_sign_in_google), fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-            }
-        }
-        return
-    }
 
     val userName = remember(userEmail) { id.vern.antigravity.oauth.OAuthManager.getUserName(context) }
 
@@ -3758,69 +3665,6 @@ fun AccountSettingsPage(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    if (userEmail != null) {
-                        Button(
-                            onClick = { onNavigateTo(SettingsPage.MODELS_AND_USAGE) },
-                            colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_model_gemini),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.account_btn_models_usage),
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.refreshAuthState(context)
-                                    Toast.makeText(context, context.getString(R.string.account_toast_token_refreshed), Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.account_btn_refresh_token))
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.signOutGoogle(context)
-                                    Toast.makeText(context, context.getString(R.string.account_toast_signed_out), Toast.LENGTH_SHORT).show()
-                                    onBack()
-                                },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.account_btn_sign_out))
-                            }
-                        }
-                    } else {
-                        Button(
-                            onClick = {
-                                viewModel.startGoogleSignIn(context)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.account_btn_sign_in))
-                        }
-                    }
                 }
             }
 
@@ -3835,68 +3679,17 @@ fun AccountSettingsPage(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable {
-                                viewModel.setAuthMode(context, AuthMode.ANTIGRAVITY)
-                                authMode = AuthMode.ANTIGRAVITY
-                            }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        RadioButton(
-                            selected = authMode == AuthMode.ANTIGRAVITY,
-                            onClick = {
-                                viewModel.setAuthMode(context, AuthMode.ANTIGRAVITY)
-                                authMode = AuthMode.ANTIGRAVITY
-                            }
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = stringResource(R.string.auth_mode_gemini_key),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.auth_mode_antigravity),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.auth_mode_antigravity_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable {
-                                viewModel.setAuthMode(context, AuthMode.GEMINI_KEY)
-                                authMode = AuthMode.GEMINI_KEY
-                            }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        RadioButton(
-                            selected = authMode == AuthMode.GEMINI_KEY,
-                            onClick = {
-                                viewModel.setAuthMode(context, AuthMode.GEMINI_KEY)
-                                authMode = AuthMode.GEMINI_KEY
-                            }
+                        Text(
+                            text = stringResource(R.string.auth_mode_gemini_key_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.auth_mode_gemini_key),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.auth_mode_gemini_key_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
 
                     if (authMode == AuthMode.GEMINI_KEY) {
@@ -4112,23 +3905,6 @@ fun AccountSettingsPage(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Button(
-                            onClick = { viewModel.startGoogleSignIn(context) },
-                            colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.account_add_button),
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
                     }
                 }
             }

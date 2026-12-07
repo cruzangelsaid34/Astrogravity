@@ -44,7 +44,7 @@ class AuthDelegate {
     val pendingAuthUrl: StateFlow<String?> = mutablePendingAuthUrl.asStateFlow()
 
     fun showGoogleSignInDialog() {
-        mutableShowGoogleSignInDialog.value = true
+        // Google login removed: the app always uses the Gemini API key.
     }
 
     fun dismissGoogleSignInDialog() {

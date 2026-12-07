@@ -139,7 +139,6 @@ import androidx.compose.ui.unit.sp
 import id.vern.antigravity.R
 import id.vern.antigravity.ui.components.ChatBubble
 import id.vern.antigravity.ui.components.ChatInputBar
-import id.vern.antigravity.ui.components.GoogleSignInDialog
 import id.vern.antigravity.ui.components.ModelSelectorDialog
 import id.vern.antigravity.ui.theme.AntigravityBlue
 import id.vern.antigravity.ui.theme.AntigravityGreen
@@ -183,7 +182,6 @@ fun ChatScreen(
     val userPicture by viewModel.userPicture.collectAsStateWithLifecycle()
     val isAuthenticating by viewModel.isAuthenticating.collectAsStateWithLifecycle()
     val authError by viewModel.authError.collectAsStateWithLifecycle()
-    val showAuthDialog by viewModel.showGoogleSignInDialog.collectAsStateWithLifecycle()
     val showModelSelector by viewModel.showModelSelector.collectAsStateWithLifecycle()
     val isPinned by viewModel.isConversationPinned.collectAsStateWithLifecycle()
     val userQuotaSummary by viewModel.userQuotaSummary.collectAsStateWithLifecycle()
@@ -1209,12 +1207,8 @@ fun ChatScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 scope.launch { drawerState.close() }
-                                if (userEmail == null) {
-                                    viewModel.startGoogleSignIn(context)
-                                } else {
-                                    settingsInitialPage = SettingsPage.ACCOUNT
-                                    showSettingsBottomSheet = true
-                                }
+                                settingsInitialPage = SettingsPage.ACCOUNT
+                                showSettingsBottomSheet = true
                             }
                     ) {
                         Row(
@@ -1254,21 +1248,21 @@ fun ChatScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (userEmail != null) userName.ifBlank { "Google User" } else stringResource(R.string.account_sign_in_title),
+                                    text = if (userEmail != null) userName.ifBlank { "Google User" } else "Iniciar con la llave",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1
                                 )
                                 Text(
-                                    text = if (userEmail != null) stringResource(R.string.status_authenticated) else stringResource(R.string.account_tap_to_sign_in),
+                                    text = if (userEmail != null) stringResource(R.string.status_authenticated) else "Usa tu llave de Gemini",
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = if (userEmail != null) stringResource(R.string.status_authenticated) else stringResource(R.string.account_btn_sign_in),
+                                contentDescription = if (userEmail != null) stringResource(R.string.status_authenticated) else stringResource(R.string.account_title),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -1886,17 +1880,6 @@ fun ChatScreen(
         )
     }
 
-    if (showAuthDialog) {
-        GoogleSignInDialog(
-            userEmail = userEmail,
-            userName = userName,
-            userPicture = userPicture,
-            isAuthenticating = isAuthenticating,
-            authError = authError,
-            onDismissRequest = { viewModel.dismissGoogleSignInDialog() },
-            onLaunchSignIn = { viewModel.startGoogleSignIn(context) }
-        )
-    }
 
     if (showRenameDialog) {
         var newTitleText by remember(conversationTitle) { mutableStateOf(conversationTitle) }

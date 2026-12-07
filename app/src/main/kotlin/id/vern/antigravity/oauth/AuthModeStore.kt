@@ -12,9 +12,8 @@ object AuthModeStore {
     private const val KEY_GEMINI_API_KEY = "gemini_api_key"
 
     fun getMode(context: Context): AuthMode {
-        val prefs = context.applicationContext.getSharedPreferences(MODE_PREFS_NAME, Context.MODE_PRIVATE)
-        val stored = prefs.getString(KEY_MODE, null)
-        return AuthMode.entries.firstOrNull { it.name == stored } ?: AuthMode.GEMINI_KEY
+        // Google login removed: the app always uses the user's Gemini API key.
+        return AuthMode.GEMINI_KEY
     }
 
     fun setMode(context: Context, mode: AuthMode) {
