@@ -70,6 +70,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +96,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.antigravity.R
+import id.vern.antigravity.peoplechat.MessageNotifier
 import id.vern.antigravity.ui.components.AgentDetailsPanelContent
 import id.vern.antigravity.ui.components.CodeEditor
 import id.vern.antigravity.ui.components.DiffViewer
@@ -104,6 +106,7 @@ import id.vern.antigravity.ui.components.TerminalView
 import id.vern.antigravity.util.ExternalFileOpener
 import id.vern.antigravity.viewmodel.AntigravityViewModel
 import java.io.File
+import kotlinx.coroutines.delay
 
 enum class ActiveToolView {
     CHAT,
@@ -154,6 +157,22 @@ fun WorkspaceScreen(
 
     val openTabs by viewModel.openEditorTabs.collectAsStateWithLifecycle()
     val activeTabId by viewModel.activeEditorTabId.collectAsStateWithLifecycle()
+
+    // Notificaciones cuando llega un mensaje nuevo del chat entre
+    // personas. No toca el chat: este sondeo vive aqui, en la
+    // pantalla principal, y avisa solo si la app no esta en primer
+    // plano. Funciona mientras la app esta abierta o en segundo
+    // plano (viva); si el sistema la cierra, no hay avisos hasta
+    // volver a abrirla (no hay servidor de push).
+    LaunchedEffect(Unit) {
+        while (true) {
+            try {
+                MessageNotifier.pollAndNotify(context)
+            } catch (_: Exception) {
+            }
+            delay(20_000)
+        }
+    }
 
     val rootDir = remember {
         val docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
