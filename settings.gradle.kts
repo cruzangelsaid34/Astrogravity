@@ -95,6 +95,7 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
+    maven { url = uri("https://webrtc.github.io/maven") }
     maven { url = uri("https://jitpack.io") }
   }
 }

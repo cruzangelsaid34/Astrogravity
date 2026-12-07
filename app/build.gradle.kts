@@ -145,5 +145,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.kotlinx.serialization.json)
+
+    implementation(libs.google.webrtc)
 }
 
