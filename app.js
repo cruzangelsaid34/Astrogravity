@@ -1,4 +1,4 @@
-/* Antigravity Web — un solo JS.
+/* Astrogravity — un solo JS.
    Agente de código con IA en el navegador: chat, archivos en IndexedDB,
    editor CodeMirror 6, terminal con Pyodide. Sin frameworks ni build. */
 'use strict';
@@ -120,9 +120,9 @@ async function fsRename(oldPath, newPath) {
 }
 
 const SEED_FILES = {
-  '/README.md': '# Antigravity Web\n\nTu espacio de trabajo. Crea archivos, edítalos y ejecútalos desde la terminal.\n\n- `main.py`: ejemplo de Python que puedes correr con `python main.py`.\n- `index.html`: ejemplo de página web.\n',
+  '/README.md': '# Astrogravity\n\nTu espacio de trabajo. Crea archivos, edítalos y ejecútalos desde la terminal.\n\n- `main.py`: ejemplo de Python que puedes correr con `python main.py`.\n- `index.html`: ejemplo de página web.\n',
   '/main.py': 'def saludar(nombre):\n    return f"Hola, {nombre} 👋"\n\nprint(saludar("Ángel"))\nprint("Suma:", 2 + 3)\n',
-  '/index.html': '<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="UTF-8"><title>Mi página</title></head>\n<body><h1>Hola desde Antigravity Web</h1></body>\n</html>\n'
+  '/index.html': '<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="UTF-8"><title>Mi página</title></head>\n<body><h1>Hola desde Astrogravity</h1></body>\n</html>\n'
 };
 async function fsSeed() {
   const all = await fsAll();
@@ -975,7 +975,7 @@ $('set-clear').addEventListener('click', async () => {
   fillSettingsForm();
   renderChatHistory();
   await renderFileList();
-  termPrint('Antigravity Web — terminal lista. Escribe help para ver los comandos.');
+  termPrint('Astrogravity — terminal lista. Escribe help para ver los comandos.');
   termPrint('Python se carga solo cuando lo usas (Pyodide).');
   /* Pantalla de inicio: se oculta sola cuando la app está lista. */
   const splash = $('splash');
