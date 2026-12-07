@@ -26,14 +26,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -107,6 +114,19 @@ fun PublishScreen(modifier: Modifier = Modifier) {
     var publishing by remember { mutableStateOf(false) }
     var publishError by remember { mutableStateOf<String?>(null) }
     var deleteTarget by remember { mutableStateOf<CommunityPost?>(null) }
+    var showSearch by remember { mutableStateOf(false) }
+
+    // Favoritas y "me gusta": solo en este telefono (ver PeopleProfileStore).
+    var likedIds by remember { mutableStateOf(PeopleProfileStore.getMeGusta(context)) }
+    var favoritaIds by remember { mutableStateOf(PeopleProfileStore.getFavoritas(context)) }
+    var showFavoritasOnly by remember { mutableStateOf(false) }
+
+    // Comentarios.
+    var expandedPostId by remember { mutableStateOf<String?>(null) }
+    var commentsByPost by remember { mutableStateOf<Map<String, List<CommunityPost>>>(emptyMap()) }
+    var commentDraft by remember { mutableStateOf("") }
+    var commentSending by remember { mutableStateOf(false) }
+    var deleteCommentTarget by remember { mutableStateOf<CommunityPost?>(null) }
 
     fun refetch() {
         scope.launch {
@@ -130,6 +150,40 @@ fun PublishScreen(modifier: Modifier = Modifier) {
         while (true) {
             delay(15_000)
             refetch()
+        }
+    }
+
+    /** Carga los comentarios de una publicacion. */
+    fun loadComments(post: CommunityPost) {
+        scope.launch {
+            try {
+                val list = CommunityService.fetchComments(post.id)
+                commentsByPost = commentsByPost + (post.id to list)
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    /** Envia el comentario escrito en la publicacion dada. */
+    fun sendComment(post: CommunityPost) {
+        val text = commentDraft.trim()
+        if (text.isEmpty() || commentSending) return
+        commentSending = true
+        scope.launch {
+            try {
+                CommunityService.createComment(
+                    postId = post.id,
+                    usuario = myUsername,
+                    texto = text,
+                    avatarUrl = myAvatar.takeIf { it.isNotBlank() }
+                )
+                commentDraft = ""
+                loadComments(post)
+            } catch (e: Exception) {
+                publishError = "No se pudo enviar el comentario."
+            } finally {
+                commentSending = false
+            }
         }
     }
 
@@ -202,19 +256,34 @@ fun PublishScreen(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text("Publicar") },
-                actions = {
-                    IconButton(onClick = { refetch() }) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
-                            contentDescription = "Actualizar"
-                        )
+            if (!showSearch) {
+                TopAppBar(
+                    title = { Text("Publicar") },
+                    actions = {
+                        IconButton(onClick = { showSearch = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = "Buscar gente"
+                            )
+                        }
+                        IconButton(onClick = { refetch() }) {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = "Actualizar"
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     ) { innerPadding ->
+        if (showSearch) {
+            SearchPeopleScreen(
+                onBack = { showSearch = false },
+                modifier = Modifier.fillMaxSize()
+            )
+            return@Scaffold
+        }
         if (!usernameSet) {
             Box(
                 modifier = Modifier
@@ -313,6 +382,31 @@ fun PublishScreen(modifier: Modifier = Modifier) {
                 }
             }
 
+            // Filtro: todas o solo favoritas.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = !showFavoritasOnly,
+                    onClick = { showFavoritasOnly = false },
+                    label = { Text("Todas") }
+                )
+                FilterChip(
+                    selected = showFavoritasOnly,
+                    onClick = { showFavoritasOnly = true },
+                    label = { Text("⭐ Favoritas") }
+                )
+            }
+
+            val displayedPosts = if (showFavoritasOnly) {
+                posts.filter { favoritaIds.contains(it.id) }
+            } else {
+                posts
+            }
+
             if (loading && posts.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -335,7 +429,7 @@ fun PublishScreen(modifier: Modifier = Modifier) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            } else if (posts.isEmpty()) {
+            } else if (displayedPosts.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -343,7 +437,11 @@ fun PublishScreen(modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Aún no hay publicaciones. ¡Sé el primero en publicar!",
+                        text = if (showFavoritasOnly) {
+                            "No tienes publicaciones favoritas todavía. Toca la estrella ⭐ en una publicación para guardarla."
+                        } else {
+                            "Aún no hay publicaciones. ¡Sé el primero en publicar!"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -356,10 +454,42 @@ fun PublishScreen(modifier: Modifier = Modifier) {
                     contentPadding = PaddingValues(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(posts, key = { it.id }) { post ->
+                    items(displayedPosts, key = { it.id }) { post ->
                         PostCard(
                             post = post,
                             isMine = post.autorNombre == myUsername,
+                            myUsername = myUsername,
+                            isLiked = likedIds.contains(post.id),
+                            isFavorita = favoritaIds.contains(post.id),
+                            onToggleLike = {
+                                likedIds = if (PeopleProfileStore.toggleMeGusta(context, post.id)) {
+                                    likedIds + post.id
+                                } else {
+                                    likedIds - post.id
+                                }
+                            },
+                            onToggleFavorita = {
+                                favoritaIds = if (PeopleProfileStore.toggleFavorita(context, post.id)) {
+                                    favoritaIds + post.id
+                                } else {
+                                    favoritaIds - post.id
+                                }
+                            },
+                            commentsExpanded = expandedPostId == post.id,
+                            comments = commentsByPost[post.id] ?: emptyList(),
+                            commentDraft = commentDraft,
+                            onCommentDraftChange = { commentDraft = it },
+                            onToggleComments = {
+                                if (expandedPostId == post.id) {
+                                    expandedPostId = null
+                                } else {
+                                    expandedPostId = post.id
+                                    loadComments(post)
+                                }
+                            },
+                            onSendComment = { sendComment(post) },
+                            commentSending = commentSending,
+                            onDeleteComment = { deleteCommentTarget = it },
                             onDelete = { deleteTarget = post },
                             onOpenVideo = { url ->
                                 try {
@@ -409,6 +539,41 @@ fun PublishScreen(modifier: Modifier = Modifier) {
             }
         )
     }
+
+    val deletingComment = deleteCommentTarget
+    if (deletingComment != null) {
+        AlertDialog(
+            onDismissRequest = { deleteCommentTarget = null },
+            title = { Text("Eliminar comentario") },
+            text = { Text("¿Seguro que quieres eliminar este comentario?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            try {
+                                CommunityService.deleteComment(deletingComment.id)
+                                val postId = CommunityService.commentPostId(deletingComment.descripcion)
+                                if (postId != null) {
+                                    commentsByPost = commentsByPost +
+                                        (postId to CommunityService.fetchComments(postId))
+                                }
+                            } catch (e: Exception) {
+                                publishError = "No se pudo eliminar el comentario."
+                            }
+                        }
+                        deleteCommentTarget = null
+                    }
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteCommentTarget = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 }
 
 /** Circulo con la foto del autor o su inicial si no tiene foto. */
@@ -445,11 +610,27 @@ fun AuthorAvatar(
     }
 }
 
-/** Una publicacion del muro: autor, fecha, texto, foto o video. */
+/**
+ * Una publicacion del muro: autor, fecha, texto, foto o video, con
+ * "me gusta", favorita y comentarios.
+ */
 @Composable
 private fun PostCard(
     post: CommunityPost,
     isMine: Boolean,
+    myUsername: String,
+    isLiked: Boolean,
+    isFavorita: Boolean,
+    onToggleLike: () -> Unit,
+    onToggleFavorita: () -> Unit,
+    commentsExpanded: Boolean,
+    comments: List<CommunityPost>,
+    commentDraft: String,
+    onCommentDraftChange: (String) -> Unit,
+    onToggleComments: () -> Unit,
+    onSendComment: () -> Unit,
+    commentSending: Boolean,
+    onDeleteComment: (CommunityPost) -> Unit,
     onDelete: () -> Unit,
     onOpenVideo: (String) -> Unit
 ) {
@@ -526,6 +707,160 @@ private fun PostCard(
                 )
                 TextButton(onClick = { onOpenVideo(post.url) }) {
                     Text("Abrir en reproductor")
+                }
+            }
+
+            // Acciones: me gusta, comentarios y favorita.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                IconButton(onClick = onToggleLike) {
+                    Icon(
+                        imageVector = if (isLiked) {
+                            Icons.Filled.Favorite
+                        } else {
+                            Icons.Outlined.FavoriteBorder
+                        },
+                        contentDescription = if (isLiked) "Quitar me gusta" else "Me gusta",
+                        tint = if (isLiked) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+                Text(
+                    text = if (isLiked) "Te gusta" else "Me gusta",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                IconButton(onClick = onToggleComments) {
+                    Icon(
+                        imageVector = Icons.Filled.ChatBubbleOutline,
+                        contentDescription = "Comentarios",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = if (commentsExpanded) {
+                        "Comentarios (${comments.size})"
+                    } else {
+                        "Comentarios"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(onClick = onToggleFavorita) {
+                    Icon(
+                        imageVector = if (isFavorita) {
+                            Icons.Filled.Bookmark
+                        } else {
+                            Icons.Outlined.BookmarkBorder
+                        },
+                        contentDescription = if (isFavorita) {
+                            "Quitar de favoritas"
+                        } else {
+                            "Guardar en favoritas"
+                        },
+                        tint = if (isFavorita) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+            }
+
+            // Lista de comentarios y caja para escribir uno.
+            if (commentsExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    if (comments.isEmpty()) {
+                        Text(
+                            text = "Aún no hay comentarios. ¡Escribe el primero!",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                    } else {
+                        for (comment in comments) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                AuthorAvatar(
+                                    avatarUrl = comment.autorAvatar,
+                                    nombre = comment.autorNombre,
+                                    size = 28.dp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = comment.autorNombre +
+                                                if (comment.autorNombre == AuthModeStore.DEFAULT_USERNAME) " ✅" else "",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = formatCommunityDate(comment.creadoEn),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(
+                                        text = CommunityService.commentText(comment.descripcion),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                                if (comment.autorNombre == myUsername) {
+                                    IconButton(
+                                        onClick = { onDeleteComment(comment) },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Delete,
+                                            contentDescription = "Eliminar comentario",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = commentDraft,
+                            onValueChange = onCommentDraftChange,
+                            placeholder = { Text("Escribe un comentario…") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = onSendComment,
+                            enabled = !commentSending && commentDraft.trim().isNotEmpty()
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "Enviar comentario"
+                            )
+                        }
+                    }
                 }
             }
         }

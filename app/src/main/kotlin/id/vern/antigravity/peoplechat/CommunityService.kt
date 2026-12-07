@@ -60,6 +60,12 @@ data class CommunityStory(
     val creadoEn: String
 )
 
+/** Una persona de Astrogravity (para buscar gente por nombre de usuario). */
+data class CommunityPerson(
+    val nombre: String,
+    val avatarUrl: String = ""
+)
+
 /** Fecha de una publicacion o historia, en hora local. Hoy: "HH:mm"; antes: "dd/MM HH:mm". */
 fun formatCommunityDate(iso: String): String {
     return try {
@@ -103,6 +109,17 @@ object CommunityService {
 
     /** Vida de una historia, en segundos (24 horas). */
     const val STORY_TTL_SECONDS = 86400L
+
+    /**
+     * Prefijo de las filas de comentarios en "publicaciones".
+     * No existe una tabla "comentarios" y la anon key no puede crear
+     * tablas, asi que un comentario es una fila de "publicaciones"
+     * con descripcion "[c:<idPublicacion>] <texto>". Esas filas se
+     * excluyen del muro (ver [isCommentRow]) y se leen como
+     * comentarios de esa publicacion (ver [fetchComments]).
+     * Ojo: en MichiHub se ven como publicaciones de texto normales.
+     */
+    const val COMMENT_PREFIX = "[c:"
 
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 15_000
@@ -158,7 +175,28 @@ object CommunityService {
 
     // ---- Publicaciones (muro) ----
 
-    /** Lee las publicaciones de Astrogravity, de la mas nueva a la mas vieja. */
+    /** True si la descripcion es una fila de comentario, no una publicacion. */
+    fun isCommentRow(descripcion: String): Boolean = descripcion.startsWith(COMMENT_PREFIX)
+
+    /** Id de la publicacion a la que pertenece un comentario, o null. */
+    fun commentPostId(descripcion: String): String? {
+        if (!isCommentRow(descripcion)) return null
+        val end = descripcion.indexOf(']')
+        if (end <= COMMENT_PREFIX.length) return null
+        return descripcion.substring(COMMENT_PREFIX.length, end)
+    }
+
+    /** Texto de un comentario, sin el prefijo "[c:<id>] ". */
+    fun commentText(descripcion: String): String {
+        val end = descripcion.indexOf(']')
+        if (end < 0) return descripcion
+        return descripcion.substring(end + 1).trim()
+    }
+
+    /**
+     * Lee las publicaciones de Astrogravity, de la mas nueva a la mas
+     * vieja. Las filas de comentarios se excluyen del muro.
+     */
     suspend fun fetchPosts(limit: Int = 50): List<CommunityPost> = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/publicaciones" +
@@ -174,13 +212,60 @@ object CommunityService {
             val out = mutableListOf<CommunityPost>()
             val arr = JSONArray(body)
             for (i in 0 until arr.length()) {
-                out.add(parsePost(arr.getJSONObject(i)))
+                val post = parsePost(arr.getJSONObject(i))
+                if (!isCommentRow(post.descripcion)) out.add(post)
             }
             out
         } finally {
             connection.disconnect()
         }
     }
+
+    /** Lee los comentarios de una publicacion, del mas viejo al mas nuevo. */
+    suspend fun fetchComments(postId: String, limit: Int = 100): List<CommunityPost> =
+        withContext(Dispatchers.IO) {
+            val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
+            val pattern = URLEncoder.encode("$COMMENT_PREFIX$postId]", "UTF-8") + "*"
+            val url = "$SUPABASE_URL/rest/v1/publicaciones" +
+                "?select=$POSTS_SELECT" +
+                "&autor_correo=eq.$encodedMarker" +
+                "&descripcion=like.$pattern" +
+                "&order=creado_en.asc" +
+                "&limit=$limit"
+            val connection = newConnection(url, "GET")
+            try {
+                val code = connection.responseCode
+                val body = readBody(connection)
+                if (code !in 200..299) throw java.io.IOException("Supabase GET fallo con codigo $code")
+                val out = mutableListOf<CommunityPost>()
+                val arr = JSONArray(body)
+                for (i in 0 until arr.length()) {
+                    out.add(parsePost(arr.getJSONObject(i)))
+                }
+                out
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    /** Publica un comentario en una publicacion (ver [COMMENT_PREFIX]). */
+    suspend fun createComment(
+        postId: String,
+        usuario: String,
+        texto: String,
+        avatarUrl: String? = null
+    ): CommunityPost {
+        return createPost(
+            usuario = usuario,
+            texto = "$COMMENT_PREFIX$postId] $texto",
+            mediaUrl = null,
+            mediaTipo = "foto",
+            avatarUrl = avatarUrl
+        )
+    }
+
+    /** Borra un comentario de Astrogravity por id. Devuelve true si se borro. */
+    suspend fun deleteComment(id: String): Boolean = deletePost(id)
 
     /**
      * Publica en el muro como [usuario].
@@ -352,4 +437,81 @@ object CommunityService {
         }
         return deleted
     }
+
+    // ---- Buscar gente ----
+
+    /**
+     * Busca gente de Astrogravity por nombre de usuario: busca en los
+     * participantes del chat (tabla "mensajes") y en los autores de
+     * publicaciones, y junta los resultados sin repetir. Devuelve el
+     * nombre y la foto de perfil cuando se conoce.
+     */
+    suspend fun searchPeople(query: String, limit: Int = 50): List<CommunityPerson> =
+        withContext(Dispatchers.IO) {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) return@withContext emptyList()
+            val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
+            val encodedQuery = URLEncoder.encode("*$trimmed*", "UTF-8")
+            val found = linkedMapOf<String, CommunityPerson>()
+
+            // Participantes del chat.
+            try {
+                val url = "$SUPABASE_URL/rest/v1/mensajes" +
+                    "?select=usuario,avatar_url" +
+                    "&correo=eq.$encodedMarker" +
+                    "&usuario=ilike.$encodedQuery" +
+                    "&limit=$limit"
+                val connection = newConnection(url, "GET")
+                try {
+                    if (connection.responseCode in 200..299) {
+                        val arr = JSONArray(readBody(connection))
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            val nombre = obj.optString("usuario")
+                            if (nombre.isBlank()) continue
+                            val key = nombre.lowercase()
+                            val avatar = obj.optString("avatar_url")
+                            val prev = found[key]
+                            if (prev == null || (prev.avatarUrl.isBlank() && avatar.isNotBlank())) {
+                                found[key] = CommunityPerson(nombre, avatar)
+                            }
+                        }
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (_: Exception) {
+            }
+
+            // Autores de publicaciones.
+            try {
+                val url = "$SUPABASE_URL/rest/v1/publicaciones" +
+                    "?select=autor_nombre,autor_avatar" +
+                    "&autor_correo=eq.$encodedMarker" +
+                    "&autor_nombre=ilike.$encodedQuery" +
+                    "&limit=$limit"
+                val connection = newConnection(url, "GET")
+                try {
+                    if (connection.responseCode in 200..299) {
+                        val arr = JSONArray(readBody(connection))
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            val nombre = obj.optString("autor_nombre")
+                            if (nombre.isBlank()) continue
+                            val key = nombre.lowercase()
+                            val avatar = obj.optString("autor_avatar")
+                            val prev = found[key]
+                            if (prev == null || (prev.avatarUrl.isBlank() && avatar.isNotBlank())) {
+                                found[key] = CommunityPerson(nombre, avatar)
+                            }
+                        }
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (_: Exception) {
+            }
+
+            found.values.sortedBy { it.nombre.lowercase() }
+        }
 }
