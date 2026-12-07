@@ -590,6 +590,7 @@
     <string name="chat_assistant_response">Respons Asisten</string>
 
     <string name="nav_item_chat">Chat</string>
+    <string name="nav_item_publicar">Publicar</string>
     <string name="nav_item_files">File</string>
     <string name="nav_item_files_active">File (Aktif)</string>
     <string name="nav_item_editor">Editor</string>

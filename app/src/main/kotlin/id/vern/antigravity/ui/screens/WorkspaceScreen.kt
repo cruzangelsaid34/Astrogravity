@@ -52,11 +52,14 @@ import androidx.compose.material.icons.filled.Difference
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -101,10 +104,17 @@ import java.io.File
 
 enum class ActiveToolView {
     CHAT,
+    PUBLICAR,
     FILES,
     EDITOR,
     TERMINAL,
     SETTINGS
+}
+
+/** Que seccion de la comunidad se muestra en el area principal (pantalla ancha). */
+enum class CommunityView {
+    CHAT,
+    PUBLICAR
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,6 +137,7 @@ fun WorkspaceScreen(
 
     var isRightPanelOpen by rememberSaveable { mutableStateOf(true) }
     var rightPanelTab by rememberSaveable { mutableIntStateOf(0) }
+    var communityView by rememberSaveable { mutableStateOf(CommunityView.CHAT) }
     var pendingRightPanelFile by remember { mutableStateOf<String?>(null) }
     var openDrawerTrigger by remember { mutableIntStateOf(0) }
     var openSettingsTrigger by remember { mutableIntStateOf(0) }
@@ -229,19 +240,30 @@ fun WorkspaceScreen(
                         ) {
                             val isChatFocused = !isSettingsSheetOpen && !isRightPanelOpen
                             WorkspaceRailItem(
-                                selected = isChatFocused,
-                                icon = if (isChatFocused) Icons.AutoMirrored.Filled.Chat else Icons.AutoMirrored.Outlined.Chat,
+                                selected = isChatFocused && communityView == CommunityView.CHAT,
+                                icon = if (isChatFocused && communityView == CommunityView.CHAT) Icons.AutoMirrored.Filled.Chat else Icons.AutoMirrored.Outlined.Chat,
                                 label = stringResource(R.string.nav_item_chat),
                                 compact = isCompactHeight,
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
                                 onClick = {
+                                    communityView = CommunityView.CHAT
                                     if (isRightPanelOpen) {
                                         isRightPanelOpen = false
                                     } else {
                                         openDrawerTrigger++
                                     }
                                 }
+                            )
+
+                            WorkspaceRailItem(
+                                selected = communityView == CommunityView.PUBLICAR,
+                                icon = Icons.Filled.Public,
+                                label = stringResource(R.string.nav_item_publicar),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { communityView = CommunityView.PUBLICAR }
                             )
 
                             WorkspaceRailItem(
@@ -355,13 +377,20 @@ fun WorkspaceScreen(
                             }
                         )
                 ) {
-                    PeopleChatScreen(
-                        viewModel = viewModel,
-                        onNavigateToSettings = { openSettingsTrigger++ },
-                        openSettingsRequestTrigger = openSettingsTrigger,
-                        onSettingsSheetVisibleChange = { isOpen -> isSettingsSheetOpen = isOpen },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    when (communityView) {
+                        CommunityView.CHAT -> {
+                            PeopleChatScreen(
+                                viewModel = viewModel,
+                                onNavigateToSettings = { openSettingsTrigger++ },
+                                openSettingsRequestTrigger = openSettingsTrigger,
+                                onSettingsSheetVisibleChange = { isOpen -> isSettingsSheetOpen = isOpen },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        CommunityView.PUBLICAR -> {
+                            PublishScreen(modifier = Modifier.fillMaxSize())
+                        }
+                    }
                 }
 
                 AnimatedVisibility(
@@ -406,26 +435,31 @@ fun WorkspaceScreen(
                 }
             }
         } else {
-            AnimatedContent(
-                targetState = activeView,
-                transitionSpec = {
-                    if (targetState == ActiveToolView.CHAT) {
-                        (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { -it }) + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { it }) + fadeOut(tween(250)))
-                    } else {
-                        (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { it }) + fadeIn(tween(300)))
-                            .togetherWith(slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { -it }) + fadeOut(tween(250)))
-                    }
-                },
-                label = "MobileToolViewTransition",
-                modifier = Modifier.fillMaxSize()
-            ) { view ->
+            Column(modifier = Modifier.fillMaxSize()) {
+                AnimatedContent(
+                    targetState = activeView,
+                    transitionSpec = {
+                        if (targetState == ActiveToolView.CHAT) {
+                            (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { -it }) + fadeIn(tween(300)))
+                                .togetherWith(slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { it }) + fadeOut(tween(250)))
+                        } else {
+                            (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { it }) + fadeIn(tween(300)))
+                                .togetherWith(slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { -it }) + fadeOut(tween(250)))
+                        }
+                    },
+                    label = "MobileToolViewTransition",
+                    modifier = Modifier.weight(1f)
+                ) { view ->
                 when (view) {
                     ActiveToolView.CHAT -> {
                         PeopleChatScreen(
                             viewModel = viewModel,
                             onNavigateToSettings = { activeView = ActiveToolView.SETTINGS }
                         )
+                    }
+
+                    ActiveToolView.PUBLICAR -> {
+                        PublishScreen(modifier = Modifier.fillMaxSize())
                     }
 
                     ActiveToolView.FILES -> {
@@ -707,6 +741,37 @@ fun WorkspaceScreen(
                         SettingsScreen(
                             viewModel = viewModel,
                             onNavigateBack = { activeView = ActiveToolView.CHAT }
+                        )
+                    }
+                }
+            }
+                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR) {
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.CHAT,
+                            onClick = { activeView = ActiveToolView.CHAT },
+                            icon = {
+                                Icon(
+                                    imageVector = if (activeView == ActiveToolView.CHAT) {
+                                        Icons.AutoMirrored.Filled.Chat
+                                    } else {
+                                        Icons.AutoMirrored.Outlined.Chat
+                                    },
+                                    contentDescription = stringResource(R.string.nav_item_chat)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_chat)) }
+                        )
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.PUBLICAR,
+                            onClick = { activeView = ActiveToolView.PUBLICAR },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Public,
+                                    contentDescription = stringResource(R.string.nav_item_publicar)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_publicar)) }
                         )
                     }
                 }
