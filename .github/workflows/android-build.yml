@@ -1,0 +1,53 @@
+name: Build APK (debug)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'app/**', '*.kts', 'gradle/**', '.github/workflows/android-build.yml' ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Instala Gradle 8.13 directamente: no depende de gradle-wrapper.jar
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      # El APK debug se firma solo con la clave de depuración: se puede instalar sin keystore propio
+      - name: Compilar APK
+        env:
+          AGY_OAUTH_CLIENT_SECRET: ${{ secrets.AGY_OAUTH_CLIENT_SECRET }}
+        run: gradle assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Antigravity-debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+
+      # Publica el APK en Releases para que funcione el botón "Descargar APK"
+      - name: Publicar Release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk \
+            --title "Antigravity build ${{ github.run_number }}" \
+            --notes "APK de depuración compilado desde el código fuente." \
+            --latest
