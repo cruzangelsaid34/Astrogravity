@@ -315,7 +315,7 @@
     <string name="chat_action_ran_commands">menjalankan perintah</string>
     <string name="chat_action_edited_file">mengubah file</string>
     <string name="dialog_model_selector_title">Model &amp; Penalaran</string>
-    <string name="about_creator">Dibuat oleh Vern</string>
+    <string name="about_creator">Dibuat oleh Angel Said</string>
 
     <string name="drawer_conversations_title">Percakapan</string>
     <string name="drawer_projects_title">Project</string>
@@ -532,8 +532,8 @@
     <string name="dialog_core_update_title">Pembaruan Core Engine</string>
     <string name="dialog_core_update_msg">Pembaruan core engine baru (v%1$s) telah tersedia. Versi saat ini adalah v%2$s. Apakah Anda ingin memperbarui sekarang?</string>
 
-    <string name="about_btn_telegram_channel">Channel Telegram</string>
-    <string name="about_btn_telegram_community">Komunitas Telegram</string>
+    <string name="about_btn_telegram_channel">Instagram</string>
+    <string name="about_btn_telegram_community">Instagram</string>
 
     <string name="editor_mode_preview">Pratinjau</string>
     <string name="editor_mode_raw">Raw</string>

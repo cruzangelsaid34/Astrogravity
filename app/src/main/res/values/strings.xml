@@ -315,7 +315,7 @@
     <string name="chat_action_ran_commands">ran commands</string>
     <string name="chat_action_edited_file">edited file</string>
     <string name="dialog_model_selector_title">Model &amp; Reasoning</string>
-    <string name="about_creator">Created by Vern</string>
+    <string name="about_creator">Created by Angel Said</string>
 
     <string name="drawer_conversations_title">Conversations</string>
     <string name="drawer_projects_title">Projects</string>
@@ -532,8 +532,8 @@
     <string name="dialog_core_update_title">Core Engine Update</string>
     <string name="dialog_core_update_msg">A new core engine update (v%1$s) is available. Current version is v%2$s. Would you like to update now?</string>
 
-    <string name="about_btn_telegram_channel">Telegram Channel</string>
-    <string name="about_btn_telegram_community">Telegram Community</string>
+    <string name="about_btn_telegram_channel">Instagram</string>
+    <string name="about_btn_telegram_community">Instagram</string>
 
     <string name="editor_mode_preview">Preview</string>
     <string name="editor_mode_raw">Raw</string>

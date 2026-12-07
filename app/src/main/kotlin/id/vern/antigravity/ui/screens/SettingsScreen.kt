@@ -5649,14 +5649,14 @@ fun AboutSettingsPage(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/vernkuato"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/angelsaid.developer/"))
                             context.startActivity(intent)
                         },
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_telegram),
+                            painter = painterResource(id = R.drawable.ic_instagram),
                             contentDescription = null,
                             tint = Color.Unspecified,
                             modifier = Modifier.size(18.dp)
@@ -5667,14 +5667,14 @@ fun AboutSettingsPage(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/kuatodevprojects"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/angelsaid.developer/"))
                             context.startActivity(intent)
                         },
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_telegram),
+                            painter = painterResource(id = R.drawable.ic_instagram),
                             contentDescription = null,
                             tint = Color.Unspecified,
                             modifier = Modifier.size(18.dp)
