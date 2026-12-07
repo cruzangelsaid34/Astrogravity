@@ -1405,7 +1405,7 @@ fun PeopleChatScreen(
  * o encuesta, con cita de respuesta, reacciones, palomitas de leido y
  * "Editado". Mantener presionado abre el menu de acciones.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun PeopleMessageBubble(
     msg: PeopleMessage,
