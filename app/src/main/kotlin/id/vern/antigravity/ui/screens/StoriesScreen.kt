@@ -65,6 +65,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import id.vern.antigravity.oauth.AuthModeStore
+import id.vern.antigravity.peoplechat.CeoService
+import id.vern.antigravity.peoplechat.CeoState
 import id.vern.antigravity.peoplechat.CommunityService
 import id.vern.antigravity.peoplechat.CommunityStory
 import id.vern.antigravity.peoplechat.PeopleChatService
@@ -169,6 +171,17 @@ fun StoriesScreen(modifier: Modifier = Modifier) {
             uploadBusy = true
             uploadError = null
             try {
+                // El CEO puede banear: un baneado no puede subir historias.
+                val ceo = try {
+                    CeoService.getCachedOrFetch()
+                } catch (_: Exception) {
+                    CeoState.EMPTY
+                }
+                if (CeoService.activeBan(ceo, myUsername) != null) {
+                    uploadError = "Estás baneado, no puedes subir historias."
+                    uploadBusy = false
+                    return@launch
+                }
                 if (mediaTipo == "video") {
                     val seconds = videoDurationSeconds(context, uri)
                     if (seconds != null && seconds > CommunityService.STORY_MAX_DURATION_SECONDS) {

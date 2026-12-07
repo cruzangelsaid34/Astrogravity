@@ -69,6 +69,8 @@ import id.vern.antigravity.oauth.AuthMode
 import id.vern.antigravity.oauth.AuthModeStore
 import id.vern.antigravity.oauth.PinStore
 import id.vern.antigravity.oauth.OAuthManager
+import id.vern.antigravity.oauth.SocialGoogleAuth
+import id.vern.antigravity.peoplechat.CeoService
 import id.vern.antigravity.service.AgyModelsService
 import id.vern.antigravity.service.RuleItem
 import id.vern.antigravity.service.McpServerItem
@@ -172,7 +174,8 @@ enum class SettingsPage {
     CUSTOMIZATIONS,
     ACCOUNT,
     DEVELOPER,
-    ABOUT
+    ABOUT,
+    CEO
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -354,6 +357,11 @@ fun SettingsBottomSheet(
                             onBack = { pageStack.removeAt(pageStack.lastIndex) }
                         )
                     }
+                    SettingsPage.CEO -> {
+                        CeoPanelScreen(
+                            onBack = { pageStack.removeAt(pageStack.lastIndex) }
+                        )
+                    }
                 }
             }
         }
@@ -429,6 +437,13 @@ fun MainSettingsPage(
                 title = stringResource(R.string.settings_about_title),
                 onClick = { onNavigateTo(SettingsPage.ABOUT) }
             )
+            // Panel de CEO: solo lo ve AngelSaid (con ✅).
+            if (CeoService.isCeo(username)) {
+                SettingsMenuRow(
+                    title = "Panel de CEO",
+                    onClick = { onNavigateTo(SettingsPage.CEO) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -3498,6 +3513,12 @@ fun AccountSettingsPage(
     var pinMensaje by remember { mutableStateOf<String?>(null) }
     var pinEsError by remember { mutableStateOf(false) }
 
+    // Cuenta de Google (opcional): solo perfil y correo, nunca aicode.
+    var googleProfile by remember { mutableStateOf(SocialGoogleAuth.getProfile(context)) }
+    var googleBusy by remember { mutableStateOf(false) }
+    var googleError by remember { mutableStateOf<String?>(null) }
+    val googleScope = rememberCoroutineScope()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -3591,6 +3612,127 @@ fun AccountSettingsPage(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Guardar")
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Cuenta de Google (opcional): solo verifica la identidad con
+            // perfil y correo; el chat sigue usando el nombre de usuario.
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Cuenta de Google",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Opcional: entra con Google para verificar tu identidad. Solo se pide tu perfil y correo, nunca permisos de agente.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    val profile = googleProfile
+                    if (profile != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (!profile.picture.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = profile.picture,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.AccountCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = profile.name ?: profile.email ?: "",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = profile.email ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        TextButton(
+                            onClick = {
+                                SocialGoogleAuth.signOut(context)
+                                googleProfile = null
+                                Toast.makeText(context, "Sesión de Google cerrada", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Cerrar sesión de Google")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                googleBusy = true
+                                googleError = null
+                                googleScope.launch {
+                                    SocialGoogleAuth.signIn(
+                                        context = context,
+                                        onSuccess = { p ->
+                                            googleProfile = p
+                                            googleBusy = false
+                                            Toast.makeText(context, "Sesión iniciada con Google", Toast.LENGTH_SHORT).show()
+                                        },
+                                        onError = { msg ->
+                                            googleError = msg
+                                            googleBusy = false
+                                        }
+                                    )
+                                }
+                            },
+                            enabled = !googleBusy,
+                            colors = ButtonDefaults.buttonColors(containerColor = AntigravityBlue),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_google_developer),
+                                contentDescription = null,
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(if (googleBusy) "Abriendo Google…" else "Iniciar sesión con Google")
+                        }
+                        if (googleError != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = googleError ?: "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             }

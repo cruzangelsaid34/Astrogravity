@@ -70,6 +70,8 @@ import android.widget.MediaController
 import android.widget.VideoView
 import coil.compose.AsyncImage
 import id.vern.antigravity.oauth.AuthModeStore
+import id.vern.antigravity.peoplechat.CeoService
+import id.vern.antigravity.peoplechat.CeoState
 import id.vern.antigravity.peoplechat.CommunityPost
 import id.vern.antigravity.peoplechat.CommunityService
 import id.vern.antigravity.peoplechat.PeopleChatService
@@ -203,6 +205,16 @@ fun PublishScreen(modifier: Modifier = Modifier) {
         publishError = null
         scope.launch {
             try {
+                // El CEO puede banear: un baneado no puede publicar.
+                val ceo = try {
+                    CeoService.getCachedOrFetch()
+                } catch (_: Exception) {
+                    CeoState.EMPTY
+                }
+                if (CeoService.activeBan(ceo, myUsername) != null) {
+                    publishError = "Estás baneado, no puedes publicar."
+                    return@launch
+                }
                 var mediaUrl: String? = null
                 var mediaTipo = "foto"
                 if (mediaUri != null) {

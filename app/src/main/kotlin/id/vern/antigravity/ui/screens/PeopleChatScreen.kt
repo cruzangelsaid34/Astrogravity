@@ -82,6 +82,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import id.vern.antigravity.oauth.AuthModeStore
+import id.vern.antigravity.peoplechat.CeoService
+import id.vern.antigravity.peoplechat.CeoState
+import id.vern.antigravity.peoplechat.CeoWarning
 import id.vern.antigravity.peoplechat.PeopleChatService
 import id.vern.antigravity.peoplechat.PeopleMessage
 import id.vern.antigravity.peoplechat.PeopleProfileStore
@@ -193,6 +196,12 @@ fun PeopleChatScreen(
     }
     var sending by remember { mutableStateOf(false) }
     var sendError by remember { mutableStateOf<String?>(null) }
+
+    // Estado del CEO (bans, advertencias, chat cerrado). Se lee al abrir
+    // el chat y cada ~32 segundos en el sondeo de mensajes.
+    var ceoState by remember { mutableStateOf(CeoState.EMPTY) }
+    var ceoWarning by remember { mutableStateOf<CeoWarning?>(null) }
+    var warnedKey by remember { mutableStateOf<String?>(null) }
     var uploadBusy by remember { mutableStateOf(false) }
 
     var pinnedIds by remember { mutableStateOf(PeopleProfileStore.getMensajesFijados(context)) }
@@ -298,6 +307,21 @@ fun PeopleChatScreen(
         val expiry = pendingExpiry
         scope.launch {
             try {
+                // El CEO puede banear o cerrar el chat: no enviar en ese caso.
+                val freshCeo = try {
+                    CeoService.fetchState()
+                } catch (_: Exception) {
+                    ceoState
+                }
+                ceoState = freshCeo
+                if (CeoService.activeBan(freshCeo, myUsername) != null) {
+                    sendError = "Estás baneado, no puedes enviar mensajes."
+                    return@launch
+                }
+                if (freshCeo.chatCerrado && !CeoService.isCeo(myUsername)) {
+                    sendError = "El chat está cerrado por el CEO."
+                    return@launch
+                }
                 PeopleChatService.sendMessage(
                     usuario = myUsername,
                     texto = texto,
@@ -482,6 +506,11 @@ fun PeopleChatScreen(
     LaunchedEffect(usernameSet) {
         if (!usernameSet) return@LaunchedEffect
         TypingService.connect()
+        try {
+            ceoState = CeoService.getCachedOrFetch(force = true)
+        } catch (_: Exception) {
+        }
+        var ceoTick = 0
         while (true) {
             try {
                 val fetched = PeopleChatService.fetchMessages()
@@ -522,6 +551,20 @@ fun PeopleChatScreen(
             } finally {
                 loading = false
             }
+            // Estado del CEO cada ~32 s y aviso de advertencia (una sola vez).
+            ceoTick++
+            if (ceoTick % 8 == 0) {
+                try {
+                    ceoState = CeoService.getCachedOrFetch(force = true)
+                } catch (_: Exception) {
+                }
+            }
+            val warning = CeoService.activeWarning(ceoState, myUsername)
+            val warningKey = warning?.let { it.usuario + "|" + it.motivo + "|" + it.fecha }
+            if (warning != null && warningKey != warnedKey) {
+                warnedKey = warningKey
+                ceoWarning = warning
+            }
             delay(4000)
         }
     }
@@ -538,6 +581,17 @@ fun PeopleChatScreen(
     }
 
     val shownMessages = if (searchActive && searchQuery.trim().isNotEmpty()) searchResults else visibleMessages
+
+    // Si el CEO me baneo o cerro el chat, se muestra eso en vez del chat.
+    val myBan = CeoService.activeBan(ceoState, myUsername)
+    if (myBan != null) {
+        CeoBannedScreen(ban = myBan, modifier = modifier)
+        return
+    }
+    if (ceoState.chatCerrado && !CeoService.isCeo(myUsername)) {
+        CeoChatClosedScreen(modifier = modifier)
+        return
+    }
 
     Scaffold(
         modifier = modifier,
@@ -1098,6 +1152,21 @@ fun PeopleChatScreen(
             dismissButton = {
                 TextButton(onClick = { deleteTarget = null }) {
                     Text("Cancelar")
+                }
+            }
+        )
+    }
+
+    // Advertencia del CEO: se muestra una sola vez por advertencia.
+    val warningToShow = ceoWarning
+    if (warningToShow != null) {
+        AlertDialog(
+            onDismissRequest = { ceoWarning = null },
+            title = { Text("Advertencia del CEO") },
+            text = { Text(warningToShow.motivo) },
+            confirmButton = {
+                TextButton(onClick = { ceoWarning = null }) {
+                    Text("Entendido")
                 }
             }
         )

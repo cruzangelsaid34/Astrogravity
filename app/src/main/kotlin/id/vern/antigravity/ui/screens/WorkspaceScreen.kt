@@ -97,6 +97,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.antigravity.R
+import id.vern.antigravity.oauth.AuthModeStore
+import id.vern.antigravity.peoplechat.CeoService
+import id.vern.antigravity.peoplechat.CeoState
 import id.vern.antigravity.peoplechat.MessageNotifier
 import id.vern.antigravity.ui.components.AgentDetailsPanelContent
 import id.vern.antigravity.ui.components.CodeEditor
@@ -201,6 +204,27 @@ fun WorkspaceScreen(
 
     val openTabs by viewModel.openEditorTabs.collectAsStateWithLifecycle()
     val activeTabId by viewModel.activeEditorTabId.collectAsStateWithLifecycle()
+
+    // Estado del CEO (bans, secciones bloqueadas, chat cerrado): se lee
+    // cada 30 segundos. El CEO (AngelSaid) nunca ve una seccion como
+    // bloqueada para el mismo: el bloqueo es para los demas.
+    var ceoState by remember { mutableStateOf(CeoState.EMPTY) }
+    val myUsername = AuthModeStore.getUsername(context)
+    val isCeoUser = CeoService.isCeo(myUsername)
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            try {
+                ceoState = CeoService.getCachedOrFetch(force = true)
+            } catch (_: Exception) {
+            }
+            delay(30_000)
+        }
+    }
+
+    /** Bloqueo activo de la seccion, o null si esta abierta o soy el CEO. */
+    fun blockedSection(id: String) =
+        if (isCeoUser) null else CeoService.activeSectionBlock(ceoState, id)
 
     // Notificaciones cuando llega un mensaje nuevo del chat entre
     // personas. No toca el chat: este sondeo vive aqui, en la
@@ -481,25 +505,70 @@ fun WorkspaceScreen(
                 ) {
                     when (communityView) {
                         CommunityView.CHAT -> {
-                            PeopleChatScreen(
-                                viewModel = viewModel,
-                                onNavigateToSettings = { openSettingsTrigger++ },
-                                openSettingsRequestTrigger = openSettingsTrigger,
-                                onSettingsSheetVisibleChange = { isOpen -> isSettingsSheetOpen = isOpen },
-                                modifier = Modifier.fillMaxSize()
-                            )
+                            val block = blockedSection("chat")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_chat),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                PeopleChatScreen(
+                                    viewModel = viewModel,
+                                    onNavigateToSettings = { openSettingsTrigger++ },
+                                    openSettingsRequestTrigger = openSettingsTrigger,
+                                    onSettingsSheetVisibleChange = { isOpen -> isSettingsSheetOpen = isOpen },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
                         CommunityView.PUBLICAR -> {
-                            PublishScreen(modifier = Modifier.fillMaxSize())
+                            val block = blockedSection("publicar")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_publicar),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                PublishScreen(modifier = Modifier.fillMaxSize())
+                            }
                         }
                         CommunityView.HISTORIAS -> {
-                            StoriesScreen(modifier = Modifier.fillMaxSize())
+                            val block = blockedSection("historias")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_historias),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                StoriesScreen(modifier = Modifier.fillMaxSize())
+                            }
                         }
                         CommunityView.PERFIL -> {
-                            ProfileScreen(modifier = Modifier.fillMaxSize())
+                            val block = blockedSection("perfil")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_perfil),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                ProfileScreen(modifier = Modifier.fillMaxSize())
+                            }
                         }
                         CommunityView.MUSICA -> {
-                            MusicScreen(modifier = Modifier.fillMaxSize())
+                            val block = blockedSection("musica")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_musica),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                MusicScreen(modifier = Modifier.fillMaxSize())
+                            }
                         }
                     }
                     if (loadingSectionLabel != null) {
@@ -567,26 +636,71 @@ fun WorkspaceScreen(
                 ) { view ->
                 when (view) {
                     ActiveToolView.CHAT -> {
-                        PeopleChatScreen(
-                            viewModel = viewModel,
-                            onNavigateToSettings = { activeView = ActiveToolView.SETTINGS }
-                        )
+                        val block = blockedSection("chat")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_chat),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            PeopleChatScreen(
+                                viewModel = viewModel,
+                                onNavigateToSettings = { activeView = ActiveToolView.SETTINGS }
+                            )
+                        }
                     }
 
                     ActiveToolView.PUBLICAR -> {
-                        PublishScreen(modifier = Modifier.fillMaxSize())
+                        val block = blockedSection("publicar")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_publicar),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            PublishScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
 
                     ActiveToolView.HISTORIAS -> {
-                        StoriesScreen(modifier = Modifier.fillMaxSize())
+                        val block = blockedSection("historias")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_historias),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            StoriesScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
 
                     ActiveToolView.PERFIL -> {
-                        ProfileScreen(modifier = Modifier.fillMaxSize())
+                        val block = blockedSection("perfil")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_perfil),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            ProfileScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
 
                     ActiveToolView.MUSICA -> {
-                        MusicScreen(modifier = Modifier.fillMaxSize())
+                        val block = blockedSection("musica")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_musica),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            MusicScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
 
                     ActiveToolView.FILES -> {
