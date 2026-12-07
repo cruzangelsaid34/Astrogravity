@@ -29,11 +29,27 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      # El APK debug se firma solo con la clave de depuración: se puede instalar sin keystore propio
+      # Firma fija de release: si existen los secretos, decodifica el keystore
+      # y la APK se firma con esa clave (huella estable en cada build).
+      # Sin secretos, se firma con la clave de depuración como antes.
+      - name: Preparar keystore de release
+        if: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+
       - name: Compilar APK
         env:
           AGY_OAUTH_CLIENT_SECRET: ${{ secrets.AGY_OAUTH_CLIENT_SECRET }}
-        run: gradle assembleDebug --stacktrace
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -f app/release.keystore ]; then
+            gradle assembleDebug --stacktrace -PstoreFile=release.keystore -PstoreType=PKCS12
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
