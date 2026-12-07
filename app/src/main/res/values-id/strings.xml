@@ -591,6 +591,7 @@
 
     <string name="nav_item_chat">Chat</string>
     <string name="nav_item_publicar">Publicar</string>
+    <string name="nav_item_historias">Historias</string>
     <string name="nav_item_files">File</string>
     <string name="nav_item_files_active">File (Aktif)</string>
     <string name="nav_item_editor">Editor</string>

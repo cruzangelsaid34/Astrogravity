@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Difference
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -105,6 +106,7 @@ import java.io.File
 enum class ActiveToolView {
     CHAT,
     PUBLICAR,
+    HISTORIAS,
     FILES,
     EDITOR,
     TERMINAL,
@@ -114,7 +116,8 @@ enum class ActiveToolView {
 /** Que seccion de la comunidad se muestra en el area principal (pantalla ancha). */
 enum class CommunityView {
     CHAT,
-    PUBLICAR
+    PUBLICAR,
+    HISTORIAS
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -267,6 +270,16 @@ fun WorkspaceScreen(
                             )
 
                             WorkspaceRailItem(
+                                selected = communityView == CommunityView.HISTORIAS,
+                                icon = Icons.Filled.AutoStories,
+                                label = stringResource(R.string.nav_item_historias),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { communityView = CommunityView.HISTORIAS }
+                            )
+
+                            WorkspaceRailItem(
                                 selected = !isSettingsSheetOpen && isRightPanelOpen && rightPanelTab == 0,
                                 icon = Icons.AutoMirrored.Filled.Article,
                                 label = stringResource(R.string.agent_tab_overview),
@@ -390,6 +403,9 @@ fun WorkspaceScreen(
                         CommunityView.PUBLICAR -> {
                             PublishScreen(modifier = Modifier.fillMaxSize())
                         }
+                        CommunityView.HISTORIAS -> {
+                            StoriesScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
                 }
 
@@ -460,6 +476,10 @@ fun WorkspaceScreen(
 
                     ActiveToolView.PUBLICAR -> {
                         PublishScreen(modifier = Modifier.fillMaxSize())
+                    }
+
+                    ActiveToolView.HISTORIAS -> {
+                        StoriesScreen(modifier = Modifier.fillMaxSize())
                     }
 
                     ActiveToolView.FILES -> {
@@ -745,7 +765,7 @@ fun WorkspaceScreen(
                     }
                 }
             }
-                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR) {
+                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.CHAT,
@@ -772,6 +792,17 @@ fun WorkspaceScreen(
                                 )
                             },
                             label = { Text(stringResource(R.string.nav_item_publicar)) }
+                        )
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.HISTORIAS,
+                            onClick = { activeView = ActiveToolView.HISTORIAS },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.AutoStories,
+                                    contentDescription = stringResource(R.string.nav_item_historias)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_historias)) }
                         )
                     }
                 }
