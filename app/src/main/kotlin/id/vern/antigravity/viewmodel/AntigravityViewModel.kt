@@ -656,6 +656,12 @@ class AntigravityViewModel : ViewModel() {
         refreshMcpServers(context)
         loadProjects(context)
         loadConversationHistory(context)
+        // Al arrancar, si el modo es llave de Gemini, corregir el modelo del CLI:
+        // un modelo retirado por Google da 404 y no deja hablar en el chat.
+        if (AuthModeStore.isGeminiKeyMode(context)) {
+            CliSettingsService.applyAuthMode(context)
+            CliSettingsService.syncSelectedModel(context)
+        }
     }
 
     fun setModel(context: Context, model: String, budget: String = thinkingBudget.value, cliId: String? = null) {

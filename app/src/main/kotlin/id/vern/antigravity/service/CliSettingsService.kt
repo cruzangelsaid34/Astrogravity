@@ -15,6 +15,20 @@ object CliSettingsService {
     private const val SYNC_PREFS_NAME = "cli_settings_sync_prefs"
     private const val KEY_SYNCED_MODEL = "synced_settings_model"
 
+    // Google retiró estos modelos de la Gemini API; pedirlos da 404 NOT_FOUND.
+    const val FALLBACK_GEMINI_MODEL = "gemini-3.8-flash"
+    private val RETIRED_GEMINI_MODELS = setOf(
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+    )
+
+    fun isRetiredGeminiModel(cliId: String?): Boolean =
+        cliId != null && RETIRED_GEMINI_MODELS.contains(cliId.trim())
+
     private fun syncPrefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(SYNC_PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -48,6 +62,14 @@ object CliSettingsService {
             } else {
                 root.put("modelProvider", "")
             }
+            if (AuthModeStore.isGeminiKeyMode(context)) {
+                // Si no hay modelo o el guardado es uno retirado por Google (da 404),
+                // usar Gemini 3.8 Flash para que el chat funcione.
+                val currentModel = root.optString("model").trim()
+                if (currentModel.isEmpty() || isRetiredGeminiModel(currentModel)) {
+                    root.put("model", FALLBACK_GEMINI_MODEL)
+                }
+            }
             if (!AuthModeStore.isGeminiKeyMode(context)) {
                 val syncedModel = syncPrefs(context).getString(KEY_SYNCED_MODEL, null)
                 if (!syncedModel.isNullOrEmpty() && root.optString("model") == syncedModel) {
@@ -72,12 +94,14 @@ object CliSettingsService {
             val selectedCliId = appPrefs.getString(AntigravityViewModel.KEY_SELECTED_MODEL_CLI_ID, null)
                 ?.trim().orEmpty()
             if (selectedCliId.isEmpty()) return
+            // Un modelo retirado por Google da 404 en el chat; usar el modelo vigente.
+            val modelToSync = if (isRetiredGeminiModel(selectedCliId)) FALLBACK_GEMINI_MODEL else selectedCliId
             val file = settingsFile(context)
             val root = readSettings(file)
-            root.put("model", selectedCliId)
+            root.put("model", modelToSync)
             writeSettings(file, root)
-            syncPrefs(context).edit().putString(KEY_SYNCED_MODEL, selectedCliId).apply()
-            AppLogger.d(TAG, "Synced selected model to CLI settings (model=$selectedCliId)")
+            syncPrefs(context).edit().putString(KEY_SYNCED_MODEL, modelToSync).apply()
+            AppLogger.d(TAG, "Synced selected model to CLI settings (model=$modelToSync)")
         } catch (e: Exception) {
             AppLogger.log(TAG, "Failed to sync selected model to CLI settings: ${e.message}", true)
         }
