@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -109,6 +110,7 @@ enum class ActiveToolView {
     PUBLICAR,
     HISTORIAS,
     PERFIL,
+    MUSICA,
     FILES,
     EDITOR,
     TERMINAL,
@@ -120,7 +122,8 @@ enum class CommunityView {
     CHAT,
     PUBLICAR,
     HISTORIAS,
-    PERFIL
+    PERFIL,
+    MUSICA
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -293,6 +296,16 @@ fun WorkspaceScreen(
                             )
 
                             WorkspaceRailItem(
+                                selected = communityView == CommunityView.MUSICA,
+                                icon = Icons.Filled.MusicNote,
+                                label = stringResource(R.string.nav_item_musica),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { communityView = CommunityView.MUSICA }
+                            )
+
+                            WorkspaceRailItem(
                                 selected = !isSettingsSheetOpen && isRightPanelOpen && rightPanelTab == 0,
                                 icon = Icons.AutoMirrored.Filled.Article,
                                 label = stringResource(R.string.agent_tab_overview),
@@ -422,6 +435,9 @@ fun WorkspaceScreen(
                         CommunityView.PERFIL -> {
                             ProfileScreen(modifier = Modifier.fillMaxSize())
                         }
+                        CommunityView.MUSICA -> {
+                            MusicScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
                 }
 
@@ -500,6 +516,10 @@ fun WorkspaceScreen(
 
                     ActiveToolView.PERFIL -> {
                         ProfileScreen(modifier = Modifier.fillMaxSize())
+                    }
+
+                    ActiveToolView.MUSICA -> {
+                        MusicScreen(modifier = Modifier.fillMaxSize())
                     }
 
                     ActiveToolView.FILES -> {
@@ -785,7 +805,7 @@ fun WorkspaceScreen(
                     }
                 }
             }
-                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL) {
+                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL || activeView == ActiveToolView.MUSICA) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.CHAT,
@@ -834,6 +854,17 @@ fun WorkspaceScreen(
                                 )
                             },
                             label = { Text(stringResource(R.string.nav_item_perfil)) }
+                        )
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.MUSICA,
+                            onClick = { activeView = ActiveToolView.MUSICA },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.MusicNote,
+                                    contentDescription = stringResource(R.string.nav_item_musica)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_musica)) }
                         )
                     }
                 }

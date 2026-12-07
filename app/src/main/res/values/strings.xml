@@ -593,6 +593,7 @@
     <string name="nav_item_publicar">Publicar</string>
     <string name="nav_item_historias">Historias</string>
     <string name="nav_item_perfil">Perfil</string>
+    <string name="nav_item_musica">Música</string>
     <string name="nav_item_files">Files</string>
     <string name="nav_item_files_active">Files (Active)</string>
     <string name="nav_item_editor">Editor</string>
