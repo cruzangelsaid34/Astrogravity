@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
+import id.vern.antigravity.R
 import id.vern.antigravity.oauth.AuthModeStore
 import id.vern.antigravity.peoplechat.CeoService
 import id.vern.antigravity.peoplechat.CeoState
