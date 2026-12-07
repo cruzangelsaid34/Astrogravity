@@ -18,8 +18,6 @@
 
   <br /><br />
 
-  <img src="assets/banner.png" alt="Astrogravity Showcase" width="100%" />
-
 </div>
 
 **Astrogravity** is a social network created by **Angel Said**. Talk with people, publish photos and videos, share stories, listen to music and much more, all from your phone.

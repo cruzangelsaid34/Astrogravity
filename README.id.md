@@ -18,8 +18,6 @@
 
   <br /><br />
 
-  <img src="assets/banner.png" alt="Astrogravity Showcase" width="100%" />
-
 </div>
 
 **Astrogravity** adalah jejaring sosial yang dibuat oleh **Angel Said**. Ngobrol dengan orang lain, publikasikan foto dan video, bagikan cerita, dengarkan musik dan banyak lagi, semuanya dari HP Anda.
