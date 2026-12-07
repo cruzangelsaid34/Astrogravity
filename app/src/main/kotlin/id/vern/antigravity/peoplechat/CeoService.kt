@@ -247,8 +247,12 @@ object CeoService {
         connection.readTimeout = READ_TIMEOUT_MS
         try {
             val code = connection.responseCode
-            if (code == 404) return@withContext CeoState.EMPTY
             val body = readBody(connection)
+            // Sin archivo: el public URL a veces responde 200 o 400 con un
+            // JSON de error ("NoSuchKey") en vez de un 404 HTTP limpio.
+            if (code == 404 || body.contains("\"NoSuchKey\"") || body.contains("\"statusCode\":\"404\"")) {
+                return@withContext CeoState.EMPTY
+            }
             if (code !in 200..299) throw java.io.IOException("CEO GET fallo con codigo $code")
             stateFromJson(body)
         } finally {
