@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">Astrogravity</string>
-    <string name="app_tagline">Astrogravity for Android</string>
+    <string name="app_name">MichiHub</string>
+    <string name="app_tagline">MichiHub for Android</string>
 
     <string name="splash_subtitle">Autonomous AI Agent for Android</string>
     <string name="splash_setup_running">Configuring Antigravity CLI environment...</string>
-    <string name="splash_setup_complete">Setup completed successfully! Opening Astrogravity...</string>
+    <string name="splash_setup_complete">Setup completed successfully! Opening MichiHub...</string>
     <string name="splash_setup_failed">An error occurred during setup</string>
     <string name="splash_btn_copy_logs">Copy Logs</string>
     <string name="splash_btn_export_logs">Export Logs</string>
@@ -16,12 +16,12 @@
     <string name="splash_logs_export_failed">Failed to export logs: %1$s</string>
     <string name="splash_terminal_title">Live Execution Logs</string>
     <string name="splash_status_requesting_permission">Requesting system permissions...</string>
-    <string name="splash_status_initializing">Iniciando Astrogravity...</string>
+    <string name="splash_status_initializing">Iniciando MichiHub...</string>
     <string name="splash_error_bootstrap_extract">Failed to extract Linux bootstrap &amp; engine.</string>
-    <string name="splash_error_log_title">Astrogravity Error Log</string>
+    <string name="splash_error_log_title">MichiHub Error Log</string>
     <string name="splash_logs_copied_toast">Error log copied to clipboard!</string>
     <string name="splash_permission_storage_title">Storage Access Required</string>
-    <string name="splash_permission_storage_desc">Astrogravity requires All Files Access to install the Linux environment, execute development tools, and manage your project files.</string>
+    <string name="splash_permission_storage_desc">MichiHub requires All Files Access to install the Linux environment, execute development tools, and manage your project files.</string>
     <string name="splash_permission_grant_btn">Grant Storage Access</string>
 
     <string name="action_settings">Settings</string>
@@ -32,10 +32,10 @@
     <string name="status_setup_needed">Setup Required</string>
     <string name="status_authenticated">Connected &amp; Signed In</string>
 
-    <string name="chat_input_hint">Ask Astrogravity or type a prompt...</string>
+    <string name="chat_input_hint">Ask MichiHub or type a prompt...</string>
     <string name="chat_send">Send</string>
     <string name="chat_attach_file">Attach File</string>
-    <string name="chat_welcome_title">Welcome to Astrogravity</string>
+    <string name="chat_welcome_title">Welcome to MichiHub</string>
     <string name="chat_welcome_desc">AI coding agent powered by Google Antigravity CLI and Gemini models. Ask code questions, generate projects, or run setup in Settings.</string>
     <string name="chat_copy_code">Copy Code</string>
     <string name="chat_copied">Copied to clipboard</string>
@@ -48,7 +48,7 @@
     <string name="chat_attachment_limit_reached">Maximum 5 attachments allowed</string>
     <string name="chat_empty_history">No messages yet</string>
     <string name="chat_clear">Clear Chat</string>
-    <string name="chat_thinking">Astrogravity is processing...</string>
+    <string name="chat_thinking">MichiHub is processing...</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_section_appearance">Appearance &amp; Display</string>
@@ -64,7 +64,7 @@
     <string name="settings_env_val">Antigravity Native Userspace (Bionic ARM64)</string>
 
     <string name="google_signin_title">Sign In with Google</string>
-    <string name="google_signin_desc">Tap the button below to sign in with your Google account. Your browser will open, and once you approve access, Astrogravity will connect automatically.</string>
+    <string name="google_signin_desc">Tap the button below to sign in with your Google account. Your browser will open, and once you approve access, MichiHub will connect automatically.</string>
     <string name="google_signin_btn">Open Google Sign-In</string>
     <string name="google_signin_code_label">Paste Authorization Code or Token</string>
     <string name="google_signin_code_placeholder">Paste auth code from browser here...</string>
@@ -73,7 +73,7 @@
     <string name="google_signin_success">Google authentication initiated successfully!</string>
     <string name="google_signin_success_title">Sign In Successful</string>
     <string name="google_signin_account_connected">Connected Account:</string>
-    <string name="google_signin_token_saved">Authentication token has been automatically saved. You can now use Astrogravity.</string>
+    <string name="google_signin_token_saved">Authentication token has been automatically saved. You can now use MichiHub.</string>
     <string name="google_signin_waiting">Waiting for authorization in browser...</string>
 
     <string name="btn_ok">OK</string>
@@ -137,7 +137,7 @@
     <string name="account_not_signed_in">Not signed in</string>
     <string name="account_not_authenticated">Not authenticated</string>
     <string name="account_tap_to_sign_in">Not signed in (Tap to sign in)</string>
-    <string name="account_sign_in_title">Sign in to Astrogravity</string>
+    <string name="account_sign_in_title">Sign in to MichiHub</string>
     <string name="account_details_header">Authentication Details</string>
     <string name="account_token_path">Token File: ~/.gemini/antigravity-oauth-token</string>
     <string name="account_status_active">Session Status: OAuth 2.0 Active</string>
@@ -180,12 +180,14 @@
 
     <string name="settings_about_title">About</string>
     <string name="settings_about_subtitle">App version, repository, contributors, and architecture.</string>
-    <string name="about_app_name">Astrogravity for Android</string>
+    <string name="about_app_name">MichiHub for Android</string>
     <string name="about_version">App Version %s</string>
     <string name="about_repo_header">GitHub Repository</string>
     <string name="about_contributors_header">Contributors &amp; References</string>
     <string name="about_modules_header">Core Architecture Modules</string>
     <string name="about_libraries_header">Libraries &amp; Runtime</string>
+    <string name="about_history_header">Historia de MichiHub</string>
+    <string name="about_history_text">MichiHub se creó en 2024. Todo comenzó en un grupo de WhatsApp. Ángel Said Cruz Muñoz quería hacer más serio y organizado el primer grupo que había creado, y pensó en diseñar credenciales digitales para sus integrantes. El nombre MichiHub nació porque le gustan los gatos: «Michi» representa algo cercano y amigable. «Hub» está inspirado en GitHub, plataforma donde el proyecto fue creado y desarrollado. Con el tiempo, MichiHub se actualizó con nuevas funciones y mejoras, hasta convertirse en una plataforma social y lounge digital para la comunidad, desarrollada y protegida por su creador, Ángel Said Cruz Muñoz.</string>
     <string name="about_btn_open_repo">Open on GitHub</string>
     <string name="about_repo_name">KuatoDev/Antigravity</string>
     <string name="about_repo_desc">Native Android client for Google Antigravity</string>
@@ -297,7 +299,7 @@
     <string name="chat_btn_send">Send</string>
     <string name="chat_btn_stop">Stop</string>
     <string name="chat_voice_input">Voice input</string>
-    <string name="chat_voice_prompt">Speak prompt for Astrogravity...</string>
+    <string name="chat_voice_prompt">Speak prompt for MichiHub...</string>
     <string name="chat_voice_unavailable">Voice input not available: %s</string>
     <string name="chat_model_select">Select model</string>
     <string name="chat_mention_file">Workspace file</string>
@@ -413,10 +415,10 @@
     <string name="drawer_collapse_section">Collapse Section</string>
     <string name="drawer_expand_section">Expand Section</string>
 
-    <string name="notification_channel_name">Astrogravity Background Service</string>
-    <string name="notification_channel_desc">Astrogravity background executor and process supervisor</string>
-    <string name="notification_engine_active">Astrogravity Active</string>
-    <string name="notification_engine_running">Astrogravity Engine Running</string>
+    <string name="notification_channel_name">MichiHub Background Service</string>
+    <string name="notification_channel_desc">MichiHub background executor and process supervisor</string>
+    <string name="notification_engine_active">MichiHub Active</string>
+    <string name="notification_engine_running">MichiHub Engine Running</string>
     <string name="notification_agent_working">Agent working…</string>
     <string name="notification_agent_command">Running: %1$s</string>
     <string name="notification_agent_responding">Writing response…</string>
@@ -427,9 +429,9 @@
     <string name="notification_action_restart">Restart</string>
 
     <string name="music_notification_channel_name">Música</string>
-    <string name="music_notification_channel_desc">Controles de la música en vivo de Astrogravity.</string>
+    <string name="music_notification_channel_desc">Controles de la música en vivo de MichiHub.</string>
     <string name="music_notification_title">Música en vivo</string>
-    <string name="music_notification_live">Astrogravity • En vivo</string>
+    <string name="music_notification_live">MichiHub • En vivo</string>
     <string name="music_notification_connecting">Conectando con el stream…</string>
     <string name="music_notification_playing">● Sonando en vivo</string>
     <string name="music_notification_paused">En pausa</string>
@@ -613,6 +615,11 @@
     <string name="nav_item_historias">Historias</string>
     <string name="nav_item_perfil">Perfil</string>
     <string name="nav_item_musica">Música</string>
+    <string name="nav_item_juegos">Juegos</string>
+    <string name="nav_item_sismos">Sismos</string>
+    <string name="nav_item_reflexion">Reflexión</string>
+    <string name="nav_item_imagenes">Imágenes</string>
+    <string name="nav_item_mas">Más</string>
     <string name="nav_item_files">Files</string>
     <string name="nav_item_files_active">Files (Active)</string>
     <string name="nav_item_editor">Editor</string>
@@ -655,7 +662,7 @@
     <string name="theme_color_foreground">Foreground</string>
     <string name="theme_color_accent">Accent (Blue)</string>
 
-    <string name="crash_log_title">Astrogravity Crash Log</string>
+    <string name="crash_log_title">MichiHub Crash Log</string>
 
     <string name="update_available_prefix">Update Available:</string>
     <string name="downloading_update">Downloading Update…</string>
@@ -691,12 +698,12 @@
     <string name="model_toast_requires_ultra">%1$s requires a Google AI Ultra subscription</string>
     <string name="workspace_label">Workspace: %1$s</string>
     <string name="agent_done_notification_channel_name">Agent Responses</string>
-    <string name="agent_done_notification_channel_desc">Alerts when Astrogravity finishes thinking in the background</string>
-    <string name="agent_done_notification_title">Astrogravity finished</string>
-    <string name="agent_done_notification_title_duration">Astrogravity finished · %1$s</string>
-    <string name="agent_error_notification_title">Astrogravity · Error</string>
+    <string name="agent_done_notification_channel_desc">Alerts when MichiHub finishes thinking in the background</string>
+    <string name="agent_done_notification_title">MichiHub finished</string>
+    <string name="agent_done_notification_title_duration">MichiHub finished · %1$s</string>
+    <string name="agent_error_notification_title">MichiHub · Error</string>
     <string name="settings_notify_on_completion_title">Notify when finished</string>
-    <string name="settings_notify_on_completion_desc">Send a notification when Astrogravity finishes responding while in the background or screen is off.</string>
+    <string name="settings_notify_on_completion_desc">Send a notification when MichiHub finishes responding while in the background or screen is off.</string>
     <string name="file_opener_not_found">File not found: %1$s</string>
     <string name="file_opener_cannot_open">Cannot open: %1$s</string>
     <string name="file_opener_cannot_share">Cannot share file: %1$s</string>
@@ -848,8 +855,8 @@
     <string name="quota_group_models_within">Models within this group: %1$s</string>
     <string name="splash_status_checking_bootstrap">Checking Linux userspace bootstrap...</string>
     <string name="splash_error_bootstrap_extract_detail">Failed to extract bootstrap. Please ensure device internal storage is sufficient.</string>
-    <string name="splash_status_starting_core_service">Starting Astrogravity Core Service...</string>
-    <string name="splash_status_ready">Astrogravity ready</string>
+    <string name="splash_status_starting_core_service">Starting MichiHub Core Service...</string>
+    <string name="splash_status_ready">MichiHub ready</string>
     <string name="quota_network_error">Network error fetching quota.</string>
     <string name="vm_logs_exported">Logs exported: %1$s</string>
     <string name="chat_generation_stopped_by_user">[Generation stopped by user]</string>

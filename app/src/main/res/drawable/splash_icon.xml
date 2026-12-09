@@ -10,11 +10,7 @@
     <item
         android:width="64dp"
         android:height="64dp"
-        android:gravity="center">
-        <bitmap
-            android:src="@drawable/splash_logo"
-            android:gravity="fill"
-            android:filter="true" />
-    </item>
+        android:gravity="center"
+        android:drawable="@drawable/ic_michihub_paw" />
 </layer-list>
 

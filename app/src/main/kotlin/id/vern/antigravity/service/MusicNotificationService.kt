@@ -23,7 +23,7 @@ import id.vern.antigravity.ui.screens.MusicStreamPlayer
  * Notificacion multimedia de la musica en vivo (Zeno FM).
  *
  * Cuando la musica esta sonando (o en pausa, o conectando) muestra una
- * notificacion con el logotipo de Astrogravity, el nombre del stream y
+ * notificacion con el logotipo de MichiHub, el nombre del stream y
  * controles de play/pausa y detener, para controlar la musica sin abrir
  * la app. Es un servicio en primer plano, asi la musica sigue sonando
  * aunque se cambie de seccion o la app quede en segundo plano. Cuando
@@ -87,7 +87,7 @@ class MusicNotificationService : Service() {
         super.onCreate()
         isRunning = true
         createChannel()
-        mediaSession = MediaSession(this, "AstrogravityMusic").apply {
+        mediaSession = MediaSession(this, "MichiHubMusic").apply {
             setFlags(
                 MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
                     MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS

@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Buscar gente por nombre de usuario: busca entre los participantes
- * del chat y los autores de publicaciones de Astrogravity. Al tocar
+ * del chat y los autores de publicaciones de MichiHub. Al tocar
  * a una persona se ven sus publicaciones recientes.
  * No toca el chat.
  */

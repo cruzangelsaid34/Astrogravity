@@ -24,7 +24,7 @@ import id.vern.antigravity.ui.MainActivity
  * Limitacion: funciona mientras la app esta abierta o en segundo
  * plano (viva). Si el sistema la cierra por completo, no hay
  * notificaciones hasta volver a abrirla: no hay servidor de push
- * (FCM) en Astrogravity.
+ * (FCM) en MichiHub.
  */
 object MessageNotifier {
 
@@ -105,7 +105,7 @@ object MessageNotifier {
                     "Mensajes del chat",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Avisos cuando llega un mensaje nuevo al chat de Astrogravity."
+                    description = "Avisos cuando llega un mensaje nuevo al chat de MichiHub."
                     enableLights(true)
                     enableVibration(true)
                     setShowBadge(true)

@@ -1286,7 +1286,7 @@ fun AgentDetailsPanelContent(
                                             val isAgy = currentSession == TerminalSessionManager.AGY_SESSION_NAME
                                             if (isAgy) {
                                                 androidx.compose.foundation.Image(
-                                                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                                                     contentDescription = null,
                                                     modifier = Modifier.size(15.dp)
                                                 )
@@ -1338,7 +1338,7 @@ fun AgentDetailsPanelContent(
                                                 leadingIcon = {
                                                     if (isAgy) {
                                                         androidx.compose.foundation.Image(
-                                                            painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                                            painter = painterResource(id = R.drawable.ic_michihub_paw),
                                                             contentDescription = null,
                                                             modifier = Modifier.size(16.dp)
                                                         )

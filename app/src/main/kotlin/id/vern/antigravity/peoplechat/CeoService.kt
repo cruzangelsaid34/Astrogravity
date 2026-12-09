@@ -17,7 +17,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Herramientas de CEO para Astrogravity (solo AngelSaid, con ✅).
+ * Herramientas de CEO para MichiHub (solo AngelSaid, con ✅).
  *
  * Moderacion (banear permanente / por tiempo / advertir) y bloqueo de
  * secciones con temporizador. El estado vive en un archivo JSON en el
@@ -86,7 +86,7 @@ object CeoService {
     fun isCeo(username: String?): Boolean = username == CEO_USERNAME
 
     /** Secciones que el CEO puede bloquear. */
-    val SECTION_IDS = listOf("chat", "publicar", "historias", "perfil", "musica")
+    val SECTION_IDS = listOf("chat", "publicar", "historias", "perfil", "musica", "juegos", "sismos", "reflexion", "imagenes")
 
     /** Ruta del archivo de estado dentro del bucket "comunidad". */
     private const val STATE_PATH = "astrogravity/ceo/estado.json"

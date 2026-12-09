@@ -53,14 +53,20 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -120,6 +126,10 @@ enum class ActiveToolView {
     HISTORIAS,
     PERFIL,
     MUSICA,
+    JUEGOS,
+    SISMOS,
+    REFLEXION,
+    IMAGENES,
     FILES,
     EDITOR,
     TERMINAL,
@@ -132,7 +142,11 @@ enum class CommunityView {
     PUBLICAR,
     HISTORIAS,
     PERFIL,
-    MUSICA
+    MUSICA,
+    JUEGOS,
+    SISMOS,
+    REFLEXION,
+    IMAGENES
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -152,6 +166,7 @@ fun WorkspaceScreen(
     val cliModels by viewModel.cliModels.collectAsStateWithLifecycle()
     val quotaErrorMessage by viewModel.quotaErrorMessage.collectAsStateWithLifecycle()
     var showModelDialog by remember { mutableStateOf(false) }
+    var showMoreSheet by remember { mutableStateOf(false) }
 
     var isRightPanelOpen by rememberSaveable { mutableStateOf(true) }
     var rightPanelTab by rememberSaveable { mutableIntStateOf(0) }
@@ -316,7 +331,7 @@ fun WorkspaceScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                                     contentDescription = stringResource(R.string.nav_drawer_toggle),
                                     modifier = Modifier.size(if (isCompactHeight) 21.dp else 24.dp)
                                 )
@@ -390,6 +405,46 @@ fun WorkspaceScreen(
                                 showLabel = showRailLabels,
                                 railWidth = railBaseWidth,
                                 onClick = { selectCommunity(CommunityView.MUSICA, context.getString(R.string.nav_item_musica)) }
+                            )
+
+                            WorkspaceRailItem(
+                                selected = communityView == CommunityView.JUEGOS,
+                                icon = Icons.Filled.SportsEsports,
+                                label = stringResource(R.string.nav_item_juegos),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { selectCommunity(CommunityView.JUEGOS, context.getString(R.string.nav_item_juegos)) }
+                            )
+
+                            WorkspaceRailItem(
+                                selected = communityView == CommunityView.SISMOS,
+                                icon = Icons.Filled.Vibration,
+                                label = stringResource(R.string.nav_item_sismos),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { selectCommunity(CommunityView.SISMOS, context.getString(R.string.nav_item_sismos)) }
+                            )
+
+                            WorkspaceRailItem(
+                                selected = communityView == CommunityView.REFLEXION,
+                                icon = Icons.Filled.Lightbulb,
+                                label = stringResource(R.string.nav_item_reflexion),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { selectCommunity(CommunityView.REFLEXION, context.getString(R.string.nav_item_reflexion)) }
+                            )
+
+                            WorkspaceRailItem(
+                                selected = communityView == CommunityView.IMAGENES,
+                                icon = Icons.Filled.Image,
+                                label = stringResource(R.string.nav_item_imagenes),
+                                compact = isCompactHeight,
+                                showLabel = showRailLabels,
+                                railWidth = railBaseWidth,
+                                onClick = { selectCommunity(CommunityView.IMAGENES, context.getString(R.string.nav_item_imagenes)) }
                             )
 
                             WorkspaceRailItem(
@@ -570,6 +625,54 @@ fun WorkspaceScreen(
                                 MusicScreen(modifier = Modifier.fillMaxSize())
                             }
                         }
+                        CommunityView.JUEGOS -> {
+                            val block = blockedSection("juegos")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_juegos),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                GamesScreen(modifier = Modifier.fillMaxSize())
+                            }
+                        }
+                        CommunityView.SISMOS -> {
+                            val block = blockedSection("sismos")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_sismos),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                SismosScreen(modifier = Modifier.fillMaxSize())
+                            }
+                        }
+                        CommunityView.REFLEXION -> {
+                            val block = blockedSection("reflexion")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_reflexion),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                ReflexionScreen(modifier = Modifier.fillMaxSize())
+                            }
+                        }
+                        CommunityView.IMAGENES -> {
+                            val block = blockedSection("imagenes")
+                            if (block != null) {
+                                SectionClosedScreen(
+                                    block = block,
+                                    sectionName = stringResource(R.string.nav_item_imagenes),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                ImagenesScreen(modifier = Modifier.fillMaxSize())
+                            }
+                        }
                     }
                     if (loadingSectionLabel != null) {
                         SectionLoadingScreen(sectionName = loadingSectionLabel!!)
@@ -700,6 +803,58 @@ fun WorkspaceScreen(
                             )
                         } else {
                             MusicScreen(modifier = Modifier.fillMaxSize())
+                        }
+                    }
+
+                    ActiveToolView.JUEGOS -> {
+                        val block = blockedSection("juegos")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_juegos),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            GamesScreen(modifier = Modifier.fillMaxSize())
+                        }
+                    }
+
+                    ActiveToolView.SISMOS -> {
+                        val block = blockedSection("sismos")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_sismos),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            SismosScreen(modifier = Modifier.fillMaxSize())
+                        }
+                    }
+
+                    ActiveToolView.REFLEXION -> {
+                        val block = blockedSection("reflexion")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_reflexion),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            ReflexionScreen(modifier = Modifier.fillMaxSize())
+                        }
+                    }
+
+                    ActiveToolView.IMAGENES -> {
+                        val block = blockedSection("imagenes")
+                        if (block != null) {
+                            SectionClosedScreen(
+                                block = block,
+                                sectionName = stringResource(R.string.nav_item_imagenes),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            ImagenesScreen(modifier = Modifier.fillMaxSize())
                         }
                     }
 
@@ -990,7 +1145,7 @@ fun WorkspaceScreen(
                         SectionLoadingScreen(sectionName = loadingSectionLabel!!)
                     }
                 }
-                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL || activeView == ActiveToolView.MUSICA) {
+                if (activeView == ActiveToolView.CHAT || activeView == ActiveToolView.PUBLICAR || activeView == ActiveToolView.HISTORIAS || activeView == ActiveToolView.PERFIL || activeView == ActiveToolView.MUSICA || activeView == ActiveToolView.JUEGOS || activeView == ActiveToolView.SISMOS || activeView == ActiveToolView.REFLEXION || activeView == ActiveToolView.IMAGENES) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = activeView == ActiveToolView.CHAT,
@@ -1051,6 +1206,66 @@ fun WorkspaceScreen(
                             },
                             label = { Text(stringResource(R.string.nav_item_musica)) }
                         )
+                        NavigationBarItem(
+                            selected = activeView == ActiveToolView.JUEGOS || activeView == ActiveToolView.SISMOS || activeView == ActiveToolView.REFLEXION || activeView == ActiveToolView.IMAGENES,
+                            onClick = { showMoreSheet = true },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.MoreHoriz,
+                                    contentDescription = stringResource(R.string.nav_item_mas)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.nav_item_mas)) }
+                        )
+                    }
+                }
+                if (showMoreSheet) {
+                    ModalBottomSheet(onDismissRequest = { showMoreSheet = false }) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.nav_item_mas),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                            )
+                            val moreSections = listOf(
+                                Triple(ActiveToolView.JUEGOS, R.string.nav_item_juegos, Icons.Filled.SportsEsports),
+                                Triple(ActiveToolView.SISMOS, R.string.nav_item_sismos, Icons.Filled.Vibration),
+                                Triple(ActiveToolView.REFLEXION, R.string.nav_item_reflexion, Icons.Filled.Lightbulb),
+                                Triple(ActiveToolView.IMAGENES, R.string.nav_item_imagenes, Icons.Filled.Image)
+                            )
+                            moreSections.forEach { (view, labelRes, icon) ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            showMoreSheet = false
+                                            selectTool(view, context.getString(labelRes))
+                                        }
+                                        .padding(horizontal = 12.dp, vertical = 12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    Text(
+                                        text = stringResource(labelRes),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = if (activeView == view) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
                 }
             }

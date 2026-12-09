@@ -78,7 +78,7 @@ fun GoogleSignInDialog(
                 )
             } else {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                     contentDescription = stringResource(id = R.string.google_signin_title),
                     modifier = Modifier.size(48.dp)
                 )

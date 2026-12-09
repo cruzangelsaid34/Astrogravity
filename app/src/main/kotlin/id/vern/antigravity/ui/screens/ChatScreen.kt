@@ -533,7 +533,7 @@ fun ChatScreen(
                             .padding(bottom = if (isWideScreen) 10.dp else 16.dp)
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_logo),
+                            painter = painterResource(id = R.drawable.ic_michihub_paw),
                             contentDescription = stringResource(id = R.string.app_name),
                             modifier = Modifier.size(24.dp)
                         )
@@ -1555,7 +1555,7 @@ fun ChatScreen(
                                 }
                             }) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                                     contentDescription = stringResource(R.string.app_name),
                                     tint = Color.Unspecified,
                                     modifier = Modifier.size(24.dp)
@@ -1663,7 +1663,7 @@ fun ChatScreen(
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     Image(
-                                        painter = painterResource(id = R.drawable.ic_launcher_logo),
+                                        painter = painterResource(id = R.drawable.ic_michihub_paw),
                                         contentDescription = stringResource(id = R.string.app_name),
                                         modifier = Modifier.size(64.dp)
                                     )

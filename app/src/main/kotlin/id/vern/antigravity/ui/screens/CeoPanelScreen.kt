@@ -18,10 +18,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -63,7 +67,11 @@ private val SECTIONS = listOf(
     SectionInfo("publicar", "Publicar", Icons.Filled.Public),
     SectionInfo("historias", "Historias", Icons.Filled.AutoStories),
     SectionInfo("perfil", "Perfil", Icons.Filled.Person),
-    SectionInfo("musica", "Música", Icons.Filled.MusicNote)
+    SectionInfo("musica", "Música", Icons.Filled.MusicNote),
+    SectionInfo("juegos", "Juegos", Icons.Filled.SportsEsports),
+    SectionInfo("sismos", "Sismos", Icons.Filled.Vibration),
+    SectionInfo("reflexion", "Reflexión", Icons.Filled.Lightbulb),
+    SectionInfo("imagenes", "Imágenes", Icons.Filled.Image)
 )
 
 /**
@@ -626,9 +634,9 @@ fun CeoBannedScreen(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = if (ban.hasta == null) {
-                "El CEO te baneó de Astrogravity (permanente)."
+                "El CEO te baneó de MichiHub (permanente)."
             } else {
-                "El CEO te baneó de Astrogravity hasta ${CeoService.formatUntil(ban.hasta)}."
+                "El CEO te baneó de MichiHub hasta ${CeoService.formatUntil(ban.hasta)}."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

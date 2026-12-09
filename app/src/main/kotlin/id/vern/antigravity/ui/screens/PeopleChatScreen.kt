@@ -132,9 +132,9 @@ private fun queryFileName(context: Context, uri: Uri): String? {
 /** Enlace para descargar la app, que se comparte al invitar amigos al chat. */
 private const val INVITAR_ENLACE = "https://github.com/cruzangelsaid34/Astrogravity/releases"
 
-/** Abre el compartir de Android con la invitacion al chat de Astrogravity. */
+/** Abre el compartir de Android con la invitacion al chat de MichiHub. */
 private fun compartirInvitacion(context: Context) {
-    val texto = "Únete al chat de Astrogravity\n$INVITAR_ENLACE"
+    val texto = "Únete al chat de MichiHub\n$INVITAR_ENLACE"
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, texto)

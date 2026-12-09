@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="app/src/main/res/drawable-nodpi/ic_launcher_logo.png" alt="Astrogravity Logo" width="88" height="88" style="border-radius: 18px;" />
+  <img src="assets/michihub-logo.svg" alt="MichiHub Logo" width="88" height="88" style="border-radius: 18px;" />
 
-  # Astrogravity
+  # MichiHub
 
   <p align="center">
     <a href="README.md"><img src="https://img.shields.io/badge/English-007ACC?style=for-the-badge" alt="English" /></a>
@@ -20,7 +20,7 @@
 
 </div>
 
-**Astrogravity** is a social network created by **Angel Said**. Talk with people, publish photos and videos, share stories, listen to music and much more, all from your phone.
+**MichiHub** is a social network created by **Angel Said**. Talk with people, publish photos and videos, share stories, listen to music and much more, all from your phone.
 
 > Created by Angel Said.
 
@@ -46,7 +46,7 @@
 
 ## Credits
 
-- **Angel Said** — Creator of Astrogravity.
+- **Angel Said** — Creator of MichiHub.
 - **[KuatoDev](https://github.com/KuatoDev)** — Original Antigravity for Android project this app is based on.
 - **[Muhamad Irsyad Al Bana (irsyadbana31)](https://github.com/irsyadbana31)**: ACP live thought streaming, Cloud Code quota sync, native FileProvider opener, and completion notifications.
 - **[Douglas (douglasmidiacerta)](https://github.com/douglasmidiacerta)**: Live agent execution status in foreground notifications and Portuguese localization.

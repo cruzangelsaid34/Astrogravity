@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
  *
  * La tabla "publicaciones" de MichiHub NO tiene columna "content": el
  * contenido se guarda en "descripcion". La tabla tampoco tiene columna
- * "correo"; el marcador de Astrogravity es "autor_correo" =
+ * "correo"; el marcador de MichiHub es "autor_correo" =
  * "astrogravity@app".
  *
  * Ojo: la tabla "publicaciones" tiene un check constraint sobre "tipo"
@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
  * y url vacia; la UI las muestra como texto cuando la url esta vacia.
  * Esas publicaciones tambien se ven en el muro de MichiHub (como
  * "foto" sin imagen), porque MichiHub muestra todas las filas de la
- * tabla; las de MichiHub NO se ven en Astrogravity porque aqui se
+ * tabla; las de MichiHub NO se ven en MichiHub porque aqui se
  * filtra por autor_correo = "astrogravity@app".
  *
  * Solo se usa la anon key publica de Supabase (la misma que lleva
@@ -60,7 +60,7 @@ data class CommunityStory(
     val creadoEn: String
 )
 
-/** Una persona de Astrogravity (para buscar gente por nombre de usuario). */
+/** Una persona de MichiHub (para buscar gente por nombre de usuario). */
 data class CommunityPerson(
     val nombre: String,
     val avatarUrl: String = "",
@@ -103,7 +103,7 @@ object CommunityService {
     private const val SUPABASE_URL = "https://xeongtzcemodcpfdzqws.supabase.co"
     private const val SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhlb25ndHpjZW1vZGNwZmR6cXdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3ODQ4NzksImV4cCI6MjEwNTM2MDg3OX0.CiB3HW5KzRYPvpYS1SwfncSny_sXOvY48nustEsmnLQ"
 
-    /** Marca las publicaciones e historias de Astrogravity en las tablas compartidas. */
+    /** Marca las publicaciones e historias de MichiHub en las tablas compartidas. */
     const val MARKER_CORREO = "astrogravity@app"
 
     /** Duracion maxima de un video de historia, en segundos (3 minutos). */
@@ -196,7 +196,7 @@ object CommunityService {
     }
 
     /**
-     * Lee las publicaciones de Astrogravity, de la mas nueva a la mas
+     * Lee las publicaciones de MichiHub, de la mas nueva a la mas
      * vieja. Las filas de comentarios se excluyen del muro.
      */
     suspend fun fetchPosts(limit: Int = 50): List<CommunityPost> = withContext(Dispatchers.IO) {
@@ -266,7 +266,7 @@ object CommunityService {
         )
     }
 
-    /** Borra un comentario de Astrogravity por id. Devuelve true si se borro. */
+    /** Borra un comentario de MichiHub por id. Devuelve true si se borro. */
     suspend fun deleteComment(id: String): Boolean = deletePost(id)
 
     /**
@@ -311,7 +311,7 @@ object CommunityService {
         }
     }
 
-    /** Borra una publicacion de Astrogravity por id. Devuelve true si se borro. */
+    /** Borra una publicacion de MichiHub por id. Devuelve true si se borro. */
     suspend fun deletePost(id: String): Boolean = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/publicaciones?id=eq.$id&autor_correo=eq.$encodedMarker"
@@ -328,7 +328,7 @@ object CommunityService {
     // ---- Historias ----
 
     /**
-     * Lee las historias activas de Astrogravity (ultimas 24 h), de la
+     * Lee las historias activas de MichiHub (ultimas 24 h), de la
      * mas nueva a la mas vieja. Se filtra en el servidor por
      * creado_en y se vuelve a filtrar en el cliente por seguridad.
      */
@@ -405,7 +405,7 @@ object CommunityService {
         }
     }
 
-    /** Borra una historia de Astrogravity por id. Devuelve true si se borro. */
+    /** Borra una historia de MichiHub por id. Devuelve true si se borro. */
     suspend fun deleteStory(id: String): Boolean = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/historias?id=eq.$id&autor_correo=eq.$encodedMarker"
@@ -443,7 +443,7 @@ object CommunityService {
     // ---- Buscar gente ----
 
     /**
-     * Busca gente de Astrogravity por nombre de usuario: busca en los
+     * Busca gente de MichiHub por nombre de usuario: busca en los
      * participantes del chat (tabla "mensajes") y en los autores de
      * publicaciones, y junta los resultados sin repetir. Devuelve el
      * nombre y la foto de perfil cuando se conoce.

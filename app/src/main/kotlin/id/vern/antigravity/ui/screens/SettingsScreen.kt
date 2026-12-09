@@ -5362,7 +5362,7 @@ fun AboutSettingsPage(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_logo),
+                            painter = painterResource(id = R.drawable.ic_michihub_paw),
                             contentDescription = stringResource(R.string.about_app_name),
                             modifier = Modifier
                                 .size(44.dp)
@@ -5454,7 +5454,7 @@ fun AboutSettingsPage(
                             onClick = {
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "Descarga Astrogravity: https://github.com/cruzangelsaid34/Astrogravity/releases")
+                                    putExtra(Intent.EXTRA_TEXT, "Descarga MichiHub: https://github.com/cruzangelsaid34/Astrogravity/releases")
                                 }
                                 context.startActivity(Intent.createChooser(shareIntent, null))
                             },
@@ -5513,6 +5513,27 @@ fun AboutSettingsPage(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.about_btn_telegram_channel))
                     }
+                }
+            }
+
+            SettingsCard {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.about_history_header),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.about_history_text),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 

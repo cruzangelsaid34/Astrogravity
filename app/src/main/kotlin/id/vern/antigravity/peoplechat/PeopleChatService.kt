@@ -38,10 +38,10 @@ data class PeopleMessage(
  * No se pudo crear una tabla propia "astrogravity_mensajes": la llave anon
  * (publicable) no puede crear tablas y no hay credenciales de administracion
  * disponibles. Por eso se usa la tabla existente "mensajes" de MichiHub y
- * los mensajes de Astrogravity se separan con correo = "astrogravity@app".
+ * los mensajes de MichiHub se separan con correo = "astrogravity@app".
  * Ojo: esos mensajes tambien se ven en el chat de MichiHub, porque MichiHub
  * muestra todos los mensajes de la tabla; los mensajes de MichiHub NO se ven
- * en Astrogravity porque aqui se filtra por ese correo.
+ * en MichiHub porque aqui se filtra por ese correo.
  *
  * Solo se usa la anon key publica de Supabase (la misma que lleva incrustada
  * el sitio publico de MichiHub). Nunca la service role key.
@@ -60,7 +60,7 @@ object PeopleChatService {
     private const val SUPABASE_URL = "https://xeongtzcemodcpfdzqws.supabase.co"
     private const val SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhlb25ndHpjZW1vZGNwZmR6cXdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3ODQ4NzksImV4cCI6MjEwNTM2MDg3OX0.CiB3HW5KzRYPvpYS1SwfncSny_sXOvY48nustEsmnLQ"
 
-    /** Marca los mensajes de Astrogravity dentro de la tabla compartida. */
+    /** Marca los mensajes de MichiHub dentro de la tabla compartida. */
     const val MARKER_CORREO = "astrogravity@app"
 
     /** Bucket publico de Storage donde se suben fotos, videos, audios y avatares. */
@@ -139,7 +139,7 @@ object PeopleChatService {
         )
     }
 
-    /** Lee los ultimos mensajes del chat de Astrogravity, del mas viejo al mas nuevo. */
+    /** Lee los ultimos mensajes del chat de MichiHub, del mas viejo al mas nuevo. */
     suspend fun fetchMessages(limit: Int = 100): List<PeopleMessage> = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/mensajes" +
@@ -222,7 +222,7 @@ object PeopleChatService {
         }
     }
 
-    /** Lee un solo mensaje de Astrogravity por id (null si no existe). */
+    /** Lee un solo mensaje de MichiHub por id (null si no existe). */
     private suspend fun fetchMessageById(id: Long): PeopleMessage? = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/mensajes" +
@@ -242,7 +242,7 @@ object PeopleChatService {
         }
     }
 
-    /** Aplica un PATCH a un mensaje de Astrogravity y devuelve el mensaje actualizado. */
+    /** Aplica un PATCH a un mensaje de MichiHub y devuelve el mensaje actualizado. */
     private suspend fun patchMessage(id: Long, changes: JSONObject): PeopleMessage = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/mensajes?id=eq.$id&correo=eq.$encodedMarker"
@@ -282,7 +282,7 @@ object PeopleChatService {
         return count
     }
 
-    /** Borra un mensaje de Astrogravity por id. Devuelve true si se borro. */
+    /** Borra un mensaje de MichiHub por id. Devuelve true si se borro. */
     suspend fun deleteMessage(id: Long): Boolean = withContext(Dispatchers.IO) {
         val encodedMarker = URLEncoder.encode(MARKER_CORREO, "UTF-8")
         val url = "$SUPABASE_URL/rest/v1/mensajes?id=eq.$id&correo=eq.$encodedMarker"
@@ -297,7 +297,7 @@ object PeopleChatService {
     }
 
     /**
-     * Busca mensajes de Astrogravity cuyo texto contenga [query]
+     * Busca mensajes de MichiHub cuyo texto contenga [query]
      * (sin distinguir mayusculas y minusculas). Del mas nuevo al mas viejo.
      */
     suspend fun searchMessages(query: String, limit: Int = 50): List<PeopleMessage> = withContext(Dispatchers.IO) {

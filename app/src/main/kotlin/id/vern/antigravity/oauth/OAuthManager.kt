@@ -701,7 +701,16 @@ migrations:  {
     private fun getLogoBase64(context: Context): String {
         cachedLogoBase64?.let { return it }
         return try {
-            val bmp = android.graphics.BitmapFactory.decodeResource(context.resources, id.vern.antigravity.R.drawable.ic_launcher_logo)
+            // El logotipo es un vector (ic_michihub_paw): se dibuja en un bitmap
+            // porque BitmapFactory no puede decodificar vectores.
+            val drawable = androidx.core.content.ContextCompat.getDrawable(
+                context, id.vern.antigravity.R.drawable.ic_michihub_paw
+            ) ?: return ""
+            val size = 192
+            val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bmp)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
             val stream = java.io.ByteArrayOutputStream()
             bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
             val b64 = android.util.Base64.encodeToString(stream.toByteArray(), android.util.Base64.NO_WRAP)

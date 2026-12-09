@@ -20,7 +20,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * Inicio de sesion con Google para la red social Astrogravity.
+ * Inicio de sesion con Google para la red social MichiHub.
  *
  * Es OPCIONAL y vive junto al nombre de usuario (no lo reemplaza): el
  * chat sigue usando el nombre de usuario, y la palomita ✅ sigue siendo
@@ -163,7 +163,7 @@ object SocialGoogleAuth {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Listo - Astrogravity</title>
+  <title>Listo - MichiHub</title>
   <style>
     body { background: #090D14; color: #F8FAFC; font-family: sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; text-align: center; }
     .card { background: #131924; border: 1px solid #1E293B; border-radius: 24px; max-width: 400px; width: 100%; padding: 36px 28px; }
@@ -174,7 +174,7 @@ object SocialGoogleAuth {
 <body>
   <div class="card">
     <h2>¡Listo! ✅</h2>
-    <p>Iniciaste sesión con Google en Astrogravity. Ya puedes volver a la app.</p>
+    <p>Iniciaste sesión con Google en MichiHub. Ya puedes volver a la app.</p>
   </div>
 </body>
 </html>

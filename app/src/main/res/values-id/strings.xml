@@ -427,9 +427,9 @@
     <string name="notification_action_restart">Restart</string>
 
     <string name="music_notification_channel_name">Musik</string>
-    <string name="music_notification_channel_desc">Kontrol musik live Astrogravity.</string>
+    <string name="music_notification_channel_desc">Kontrol musik live MichiHub.</string>
     <string name="music_notification_title">Musik live</string>
-    <string name="music_notification_live">Astrogravity • Live</string>
+    <string name="music_notification_live">MichiHub • Live</string>
     <string name="music_notification_connecting">Menghubungkan ke stream…</string>
     <string name="music_notification_playing">● Sedang diputar live</string>
     <string name="music_notification_paused">Dijeda</string>

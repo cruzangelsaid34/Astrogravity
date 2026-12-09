@@ -215,7 +215,7 @@ fun SplashScreen(
                     .fillMaxWidth()
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                     contentDescription = stringResource(id = R.string.app_name),
                     modifier = Modifier.size(96.dp)
                 )
@@ -474,7 +474,7 @@ fun SectionLoadingScreen(
                     .fillMaxWidth()
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_launcher_logo),
+                    painter = painterResource(id = R.drawable.ic_michihub_paw),
                     contentDescription = stringResource(id = R.string.app_name),
                     modifier = Modifier.size(96.dp)
                 )

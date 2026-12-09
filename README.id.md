@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="app/src/main/res/drawable-nodpi/ic_launcher_logo.png" alt="Logo Astrogravity" width="88" height="88" style="border-radius: 18px;" />
+  <img src="assets/michihub-logo.svg" alt="Logo MichiHub" width="88" height="88" style="border-radius: 18px;" />
 
-  # Astrogravity
+  # MichiHub
 
   <p align="center">
     <a href="README.md"><img src="https://img.shields.io/badge/English-007ACC?style=for-the-badge" alt="English" /></a>
@@ -20,7 +20,7 @@
 
 </div>
 
-**Astrogravity** adalah jejaring sosial yang dibuat oleh **Angel Said**. Ngobrol dengan orang lain, publikasikan foto dan video, bagikan cerita, dengarkan musik dan banyak lagi, semuanya dari HP Anda.
+**MichiHub** adalah jejaring sosial yang dibuat oleh **Angel Said**. Ngobrol dengan orang lain, publikasikan foto dan video, bagikan cerita, dengarkan musik dan banyak lagi, semuanya dari HP Anda.
 
 > Dibuat oleh Angel Said.
 
@@ -46,7 +46,7 @@
 
 ## Credits
 
-- **Angel Said** — Pembuat Astrogravity.
+- **Angel Said** — Pembuat MichiHub.
 - **[KuatoDev](https://github.com/KuatoDev)** — Proyek Antigravity for Android asli yang menjadi dasar aplikasi ini.
 - **[Muhamad Irsyad Al Bana (irsyadbana31)](https://github.com/irsyadbana31)**: Streaming pemikiran langsung ACP, sinkronisasi kuota Cloud Code, pembuka berkas FileProvider, dan notifikasi penyelesaian.
 - **[Douglas (douglasmidiacerta)](https://github.com/douglasmidiacerta)**: Status eksekusi agen pada notifikasi latar depan dan lokalisasi bahasa Portugis.

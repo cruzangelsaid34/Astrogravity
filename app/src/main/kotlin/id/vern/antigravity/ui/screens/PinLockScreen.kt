@@ -69,7 +69,7 @@ fun PinLockScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Astrogravity bloqueada",
+                text = "MichiHub bloqueada",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
