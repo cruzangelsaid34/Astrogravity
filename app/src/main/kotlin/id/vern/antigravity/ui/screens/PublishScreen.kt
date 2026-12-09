@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -832,7 +832,7 @@ private fun PostCard(
                 val commentBringIntoView = remember { BringIntoViewRequester() }
                 val commentScope = rememberCoroutineScope()
                 var commentFocused by remember { mutableStateOf(false) }
-                val imeVisible = WindowInsets.isImeVisible
+                val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                 LaunchedEffect(imeVisible) {
                     if (imeVisible && commentFocused) {
                         commentBringIntoView.bringIntoView()
