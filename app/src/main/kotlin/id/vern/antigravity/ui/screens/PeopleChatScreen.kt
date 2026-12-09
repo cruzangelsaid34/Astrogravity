@@ -21,10 +21,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -581,6 +584,15 @@ fun PeopleChatScreen(
         }
     }
 
+    // Al abrir el teclado, bajar al último mensaje para que la barra
+    // de escribir no tape el chat ni el último mensaje.
+    val imeVisible = WindowInsets.isImeVisible
+    LaunchedEffect(imeVisible) {
+        if (imeVisible && visibleMessages.isNotEmpty() && !searchActive) {
+            listState.scrollToItem(visibleMessages.lastIndex)
+        }
+    }
+
     val shownMessages = if (searchActive && searchQuery.trim().isNotEmpty()) searchResults else visibleMessages
 
     // Si el CEO me baneo o cerro el chat, se muestra eso en vez del chat.
@@ -634,7 +646,8 @@ fun PeopleChatScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(24.dp),
+                    .padding(24.dp)
+                    .imePadding(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -962,7 +975,8 @@ fun PeopleChatScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(8.dp),
+                        .padding(8.dp)
+                        .imePadding(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {

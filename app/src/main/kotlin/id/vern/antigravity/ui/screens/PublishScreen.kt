@@ -14,12 +14,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -61,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -78,6 +84,7 @@ import id.vern.antigravity.peoplechat.PeopleChatService
 import id.vern.antigravity.peoplechat.PeopleProfileStore
 import id.vern.antigravity.peoplechat.formatCommunityDate
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 
 private fun queryFileName(context: Context, uri: Uri): String? {
@@ -323,6 +330,7 @@ fun PublishScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
         ) {
             // Caja para publicar.
             Surface(
@@ -816,6 +824,17 @@ private fun PostCard(
 
             // Lista de comentarios y caja para escribir uno.
             if (commentsExpanded) {
+                // Al tocar el campo de comentario, subirlo para que el
+                // teclado no lo tape (está dentro de la lista de posts).
+                val commentBringIntoView = remember { BringIntoViewRequester() }
+                val commentScope = rememberCoroutineScope()
+                var commentFocused by remember { mutableStateOf(false) }
+                val imeVisible = WindowInsets.isImeVisible
+                LaunchedEffect(imeVisible) {
+                    if (imeVisible && commentFocused) {
+                        commentBringIntoView.bringIntoView()
+                    }
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -880,7 +899,9 @@ private fun PostCard(
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .bringIntoViewRequester(commentBringIntoView)
                     ) {
                         OutlinedTextField(
                             value = commentDraft,
@@ -888,7 +909,16 @@ private fun PostCard(
                             placeholder = { Text("Escribe un comentario…") },
                             singleLine = true,
                             shape = RoundedCornerShape(20.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .onFocusChanged { focusState ->
+                                    commentFocused = focusState.isFocused
+                                    if (focusState.isFocused) {
+                                        commentScope.launch {
+                                            commentBringIntoView.bringIntoView()
+                                        }
+                                    }
+                                }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         IconButton(
