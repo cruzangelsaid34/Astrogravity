@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +55,7 @@ import kotlinx.coroutines.delay
  * Son los mismos juegos de la pagina web de MichiHub, jugables sin
  * internet y sin cuenta. No tocan el chat ni las publicaciones.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamesScreen(modifier: Modifier = Modifier) {
     var tab by remember { mutableIntStateOf(0) }

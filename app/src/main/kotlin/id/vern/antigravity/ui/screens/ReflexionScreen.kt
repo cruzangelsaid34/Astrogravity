@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -121,6 +122,7 @@ private val REFLEXIONES_MICHI = listOf(
         "Que el día termine con algo que te haga ronronear."
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReflexionScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
