@@ -268,7 +268,7 @@ fun WorkspaceScreen(
             return
         }
         viewModel.openFileInEditor(file)
-        activeView = ActiveToolView.EDITOR
+        selectTool(ActiveToolView.EDITOR, context.getString(R.string.nav_item_editor))
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -749,7 +749,7 @@ fun WorkspaceScreen(
                         } else {
                             PeopleChatScreen(
                                 viewModel = viewModel,
-                                onNavigateToSettings = { activeView = ActiveToolView.SETTINGS }
+                                onNavigateToSettings = { selectTool(ActiveToolView.SETTINGS, context.getString(R.string.nav_item_settings)) }
                             )
                         }
                     }
@@ -893,7 +893,7 @@ fun WorkspaceScreen(
                                             }
                                         }
 
-                                        IconButton(onClick = { activeView = ActiveToolView.EDITOR }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.EDITOR, context.getString(R.string.nav_item_editor)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Code,
                                                 contentDescription = stringResource(R.string.nav_item_editor),
@@ -901,7 +901,7 @@ fun WorkspaceScreen(
                                             )
                                         }
 
-                                        IconButton(onClick = { activeView = ActiveToolView.TERMINAL }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.TERMINAL, context.getString(R.string.nav_item_terminal)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Terminal,
                                                 contentDescription = stringResource(R.string.nav_item_terminal),
@@ -955,7 +955,7 @@ fun WorkspaceScreen(
                                         )
                                     },
                                     actions = {
-                                        IconButton(onClick = { activeView = ActiveToolView.FILES }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.FILES, context.getString(R.string.nav_item_files)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Folder,
                                                 contentDescription = stringResource(R.string.nav_item_files),
@@ -977,7 +977,7 @@ fun WorkspaceScreen(
                                             }
                                         }
 
-                                        IconButton(onClick = { activeView = ActiveToolView.TERMINAL }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.TERMINAL, context.getString(R.string.nav_item_terminal)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Terminal,
                                                 contentDescription = stringResource(R.string.nav_item_terminal),
@@ -1085,7 +1085,7 @@ fun WorkspaceScreen(
                                         )
                                     },
                                     actions = {
-                                        IconButton(onClick = { activeView = ActiveToolView.FILES }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.FILES, context.getString(R.string.nav_item_files)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Folder,
                                                 contentDescription = stringResource(R.string.nav_item_files),
@@ -1093,7 +1093,7 @@ fun WorkspaceScreen(
                                             )
                                         }
 
-                                        IconButton(onClick = { activeView = ActiveToolView.EDITOR }) {
+                                        IconButton(onClick = { selectTool(ActiveToolView.EDITOR, context.getString(R.string.nav_item_editor)) }) {
                                             Icon(
                                                 imageVector = Icons.Default.Code,
                                                 contentDescription = stringResource(R.string.nav_item_editor),

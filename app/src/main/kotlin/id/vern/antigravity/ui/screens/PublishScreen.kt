@@ -134,6 +134,9 @@ fun PublishScreen(modifier: Modifier = Modifier) {
     var publishError by remember { mutableStateOf<String?>(null) }
     var deleteTarget by remember { mutableStateOf<CommunityPost?>(null) }
     var showSearch by remember { mutableStateOf(false) }
+    // Carga breve al abrir Buscar gente: la misma pantalla de
+    // carga de MichiHub que al cambiar de seccion (450 ms).
+    var searchLoading by remember { mutableStateOf(false) }
 
     // Favoritas y "me gusta": solo en este telefono (ver PeopleProfileStore).
     var likedIds by remember { mutableStateOf(PeopleProfileStore.getMeGusta(context)) }
@@ -289,7 +292,14 @@ fun PublishScreen(modifier: Modifier = Modifier) {
                 TopAppBar(
                     title = { Text("Publicar") },
                     actions = {
-                        IconButton(onClick = { showSearch = true }) {
+                        IconButton(onClick = {
+                            searchLoading = true
+                            scope.launch {
+                                delay(450)
+                                showSearch = true
+                                searchLoading = false
+                            }
+                        }) {
                             Icon(
                                 imageVector = Icons.Filled.Search,
                                 contentDescription = "Buscar gente"
@@ -306,6 +316,10 @@ fun PublishScreen(modifier: Modifier = Modifier) {
             }
         }
     ) { innerPadding ->
+        if (searchLoading) {
+            SectionLoadingScreen(sectionName = "Buscar gente")
+            return@Scaffold
+        }
         if (showSearch) {
             SearchPeopleScreen(
                 onBack = { showSearch = false },

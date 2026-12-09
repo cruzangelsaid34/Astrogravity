@@ -167,6 +167,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import id.vern.antigravity.R
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -201,6 +202,39 @@ fun SettingsBottomSheet(
         }
     }
     val scope = rememberCoroutineScope()
+
+    // Pantalla de carga de MichiHub al abrir una pagina de Ajustes
+    // (incluido el Panel de CEO): la misma que al cambiar de seccion
+    // (450 ms). Al volver atras no se muestra, igual que al volver al Chat.
+    var loadingPageLabel by remember { mutableStateOf<String?>(null) }
+    var lastStackSize by remember { mutableStateOf(pageStack.size) }
+    val currentSettingsPage = pageStack.last()
+
+    fun settingsPageLabel(page: SettingsPage): String = when (page) {
+        SettingsPage.MAIN -> context.getString(R.string.settings_title)
+        SettingsPage.GENERAL -> context.getString(R.string.settings_menu_general)
+        SettingsPage.APPEARANCE -> context.getString(R.string.settings_menu_appearance)
+        SettingsPage.MODELS_AND_USAGE -> context.getString(R.string.settings_menu_models)
+        SettingsPage.CUSTOMIZATIONS -> context.getString(R.string.settings_menu_customizations)
+        SettingsPage.ACCOUNT -> "Cuenta"
+        SettingsPage.DEVELOPER -> context.getString(R.string.settings_menu_developer_system)
+        SettingsPage.ABOUT -> context.getString(R.string.settings_about_title)
+        SettingsPage.CEO -> "Panel de CEO"
+    }
+
+    LaunchedEffect(currentSettingsPage) {
+        val grew = pageStack.size > lastStackSize
+        lastStackSize = pageStack.size
+        if (!grew) {
+            // Al volver atras no hay carga; y si se cancelo una carga
+            // en curso, hay que quitarla para que no se quede pegada.
+            loadingPageLabel = null
+            return@LaunchedEffect
+        }
+        loadingPageLabel = settingsPageLabel(currentSettingsPage)
+        delay(450)
+        loadingPageLabel = null
+    }
 
     LaunchedEffect(Unit) {
         viewModel.refreshAuthState(context)
@@ -368,6 +402,9 @@ fun SettingsBottomSheet(
                         )
                     }
                 }
+            }
+            if (loadingPageLabel != null) {
+                SectionLoadingScreen(sectionName = loadingPageLabel!!)
             }
         }
     }
