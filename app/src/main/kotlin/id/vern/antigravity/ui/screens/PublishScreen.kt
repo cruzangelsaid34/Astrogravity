@@ -88,7 +88,6 @@ import id.vern.antigravity.peoplechat.PeopleProfileStore
 import id.vern.antigravity.peoplechat.formatCommunityDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.launch
 
 private fun queryFileName(context: Context, uri: Uri): String? {
     return try {
